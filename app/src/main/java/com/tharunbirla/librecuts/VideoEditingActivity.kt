@@ -5594,6 +5594,7 @@ class VideoEditingActivity : AppCompatActivity() {
         updateDurationDisplay(globalPos.toInt(), totalDuration.toInt())
         textOverlayView?.currentPositionMs = globalPos
         imageOverlayView?.currentPositionMs = globalPos
+        tvTimelineTimecode?.text = formatTimecode(globalPos)
 
         if (isKeyframeEditingMode) {
             updateDraggableOverlayFromKeyframes(globalPos)
@@ -7186,6 +7187,10 @@ class VideoEditingActivity : AppCompatActivity() {
     private fun updateDurationDisplay(current: Int, total: Int) {
         if (total <= 0) return
         tvDuration.text = "${formatDuration(current)} / ${formatDuration(total)}"
+        if (tvTimelineTimecode == null) {
+            tvTimelineTimecode = findViewById(R.id.tvTimelineTimecode)
+        }
+        tvTimelineTimecode?.text = formatTimecode(current)
         if (::tvFullscreenCurrentTime.isInitialized) {
             tvFullscreenCurrentTime.text = formatDuration(current)
         }
@@ -8185,6 +8190,18 @@ class VideoEditingActivity : AppCompatActivity() {
     // ── Panel "Controles de Efecto" (motion graphics estilo After Effects) ──────────
 
     private var effectControlsPanel: com.tharunbirla.librecuts.customviews.EffectControlsPanelView? = null
+    private var tvTimelineTimecode: TextView? = null
+
+    /** Timecode estilo Premiere Pro: HH:MM:SS:FF (30 fps). */
+    private fun formatTimecode(ms: Long): String {
+        val fps = 30
+        val totalFrames = ms * fps / 1000L
+        val f = totalFrames % fps
+        val s = totalFrames / fps % 60
+        val m = totalFrames / (fps * 60) % 60
+        val h = totalFrames / (fps * 3600)
+        return String.format("%02d:%02d:%02d:%02d", h, m, s, f)
+    }
 
     private fun setupEffectControlsPanel(panel: com.tharunbirla.librecuts.customviews.EffectControlsPanelView) {
         effectControlsPanel = panel
