@@ -89,6 +89,11 @@ class TrackTrimView @JvmOverloads constructor(
     private var dragTarget = DragTarget.NONE
     private var lastTouchX = 0f
     private var downTouchX = 0f
+    private var precisionMode = false
+    private var precisionRunnable: Runnable? = null
+    private val precisionDelayMs = 350L
+    private val fineDragFactor = 0.35f
+    private val snapThresholdPx = 16f
     
     private var handleScaleAnimator: android.animation.ValueAnimator? = null
     private var currentHandleScale = 1.0f
@@ -140,12 +145,12 @@ class TrackTrimView @JvmOverloads constructor(
                     // Dim bounds removed to prevent covering adjacent clips
                     
                     // Draw a thick border enclosing the active range when selected
-                    borderPaint.color = Color.parseColor("#FF4081")
+                    borderPaint.color = Color.parseColor("#FFD600")
                     borderPaint.strokeWidth = 8f
                     canvas.drawRect(rectF, borderPaint)
                 } else {
                     // Main track selection highlight without trimmer handles/ghosts
-                    borderPaint.color = Color.parseColor("#FF2A6D") // Electric Pink selection
+                    borderPaint.color = Color.parseColor("#FFD600") // Electric Pink selection
                     borderPaint.strokeWidth = 10f
                     // Inset the rect so the stroke doesn't get clipped by the parent FrameLayout
                     val inset = borderPaint.strokeWidth / 2f
@@ -153,7 +158,7 @@ class TrackTrimView @JvmOverloads constructor(
                     canvas.drawRect(selRect, borderPaint)
                     
                     val overlay = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        color = Color.parseColor("#33FF2A6D")
+                        color = Color.parseColor("#33FFD600")
                         style = Paint.Style.FILL
                     }
                     canvas.drawRect(selRect, overlay)
@@ -258,13 +263,13 @@ class TrackTrimView @JvmOverloads constructor(
         // Draw track border
         if (!isMainVideoTrack) {
             if (isSelectedTrack) {
-                borderPaint.color = Color.parseColor("#FF4081") // Vibrant pink selection accent
+                borderPaint.color = Color.parseColor("#FFD600") // Vibrant pink selection accent
                 borderPaint.strokeWidth = 6f
                 canvas.drawRoundRect(rectF, 12f, 12f, borderPaint)
                 
                 // Draw a subtle 10% opacity pink overlay inside the track
                 val selectionOverlayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.parseColor("#1AFF4081")
+                    color = Color.parseColor("#1AFFD600")
                     style = Paint.Style.FILL
                 }
                 canvas.drawRoundRect(rectF, 12f, 12f, selectionOverlayPaint)
@@ -314,7 +319,7 @@ class TrackTrimView @JvmOverloads constructor(
         if (isTrimEnabled) {
             val currentHandleWidth = handleWidth * currentHandleScale
             if (isMainVideoTrack) {
-                handlePaint.color = Color.parseColor("#FF4081")
+                handlePaint.color = Color.parseColor("#FFD600")
             } else {
                 handlePaint.color = Color.WHITE
             }
@@ -338,7 +343,40 @@ class TrackTrimView @JvmOverloads constructor(
             val rightMidX = endX - currentHandleWidth / 2f
             canvas.drawLine(rightMidX - 4f, height * 0.3f, rightMidX - 4f, height * 0.7f, gripPaint)
             canvas.drawLine(rightMidX + 4f, height * 0.3f, rightMidX + 4f, height * 0.7f, gripPaint)
+
+            // Precision mode: thin white guides at the trim edges
+            if (precisionMode) {
+                val guidePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.WHITE
+                    strokeWidth = 1.5f
+                }
+                canvas.drawLine(startX, 0f, startX, height.toFloat(), guidePaint)
+                canvas.drawLine(endX, 0f, endX, height.toFloat(), guidePaint)
+            }
         }
+    }
+
+    /**
+     * Magnetic snapping (Premiere-style): snaps a candidate trim time to the nearest
+     * beat or keyframe when it is within the snap threshold, for frame-accurate edits.
+     */
+    private fun snapTime(candidateMs: Long): Long {
+        if (width <= 0) return candidateMs
+        val msPerPixel = customMsPerPixel ?: (videoDurationMs.toFloat() / width)
+        val thresholdMs = (snapThresholdPx * msPerPixel).toLong()
+        if (thresholdMs <= 0L) return candidateMs
+        var best = candidateMs
+        var bestDiff = thresholdMs
+        for (raw in beats) {
+            val t = raw - internalStartMs
+            val d = Math.abs(t - candidateMs)
+            if (d < bestDiff) { bestDiff = d; best = t }
+        }
+        for (t in keyframes) {
+            val d = Math.abs(t - candidateMs)
+            if (d < bestDiff) { bestDiff = d; best = t }
+        }
+        return best
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -355,8 +393,8 @@ class TrackTrimView @JvmOverloads constructor(
                 downTouchX = event.x
                 dragTarget = if (isTrimEnabled) {
                     when {
-                        event.x >= startX - 30f && event.x <= startX + handleWidth + 30f -> DragTarget.LEFT
-                        event.x >= endX - handleWidth - 30f && event.x <= endX + 30f -> DragTarget.RIGHT
+                        event.x >= startX - 44f && event.x <= startX + handleWidth + 44f -> DragTarget.LEFT
+                        event.x >= endX - handleWidth - 44f && event.x <= endX + 44f -> DragTarget.RIGHT
                         event.x > startX + handleWidth && event.x < endX - handleWidth -> DragTarget.CENTER
                         else -> DragTarget.NONE
                     }
@@ -364,6 +402,20 @@ class TrackTrimView @JvmOverloads constructor(
                     if (event.x >= startX && event.x <= endX) DragTarget.CENTER else DragTarget.NONE
                 }
                 isDraggingHandle = isTrimEnabled && (dragTarget == DragTarget.LEFT || dragTarget == DragTarget.RIGHT)
+                // Hold the handle still for a moment to enter precision mode (fine trim)
+                precisionMode = false
+                precisionRunnable?.let { removeCallbacks(it) }
+                if (isDraggingHandle) {
+                    val r = Runnable {
+                        if (dragTarget != DragTarget.NONE) {
+                            precisionMode = true
+                            performAppHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                            invalidate()
+                        }
+                    }
+                    precisionRunnable = r
+                    postDelayed(r, precisionDelayMs)
+                }
                 if (dragTarget != DragTarget.NONE) {
                     parent?.requestDisallowInterceptTouchEvent(true)
                     onDragStateChanged?.invoke(true)
@@ -373,7 +425,9 @@ class TrackTrimView @JvmOverloads constructor(
             MotionEvent.ACTION_MOVE -> {
                 if (!isTrimEnabled) return true
                 val dx = event.x - lastTouchX
-                val dtMs = (dx * msPerPixel).toLong()
+                val rawDtMs = (dx * msPerPixel).toLong()
+                // Precision mode: the drag is slowed down for frame-accurate adjustments
+                val dtMs = if (precisionMode) (rawDtMs * fineDragFactor).toLong() else rawDtMs
 
                 when (dragTarget) {
                     DragTarget.LEFT -> {
@@ -383,7 +437,7 @@ class TrackTrimView @JvmOverloads constructor(
                             // If user drags left making the window larger than max, limit it
                             startTimeMs = endTimeMs - maxSelectionDurationMs!!
                         } else {
-                            startTimeMs = (startTimeMs + dtMs).coerceIn(minStart, maxStart.coerceAtLeast(minStart))
+                            startTimeMs = snapTime((startTimeMs + dtMs).coerceIn(minStart, maxStart.coerceAtLeast(minStart))).coerceAtMost(maxStart)
                         }
                     }
                     DragTarget.RIGHT -> {
@@ -393,7 +447,7 @@ class TrackTrimView @JvmOverloads constructor(
                             // If user drags right making the window larger than max, limit it
                             endTimeMs = startTimeMs + maxSelectionDurationMs!!
                         } else {
-                            endTimeMs = (endTimeMs + dtMs).coerceIn(minEnd, limit.coerceAtLeast(minEnd))
+                            endTimeMs = snapTime((endTimeMs + dtMs).coerceIn(minEnd, limit.coerceAtLeast(minEnd))).coerceAtLeast(startTimeMs + 100L)
                         }
                     }
                     DragTarget.CENTER -> {
@@ -401,7 +455,7 @@ class TrackTrimView @JvmOverloads constructor(
                         val minCenterStart = 0L
                         val limit = if (maxDurationMs > 0L) maxDurationMs else videoDurationMs
                         val maxCenterStart = limit - duration
-                        startTimeMs = (startTimeMs + dtMs).coerceIn(minCenterStart, maxCenterStart.coerceAtLeast(minCenterStart))
+                        startTimeMs = snapTime((startTimeMs + dtMs).coerceIn(minCenterStart, maxCenterStart.coerceAtLeast(minCenterStart))).coerceIn(minCenterStart, maxCenterStart.coerceAtLeast(minCenterStart))
                         endTimeMs = startTimeMs + duration
                     }
                     DragTarget.NONE -> {}
@@ -427,6 +481,9 @@ class TrackTrimView @JvmOverloads constructor(
                             onTrimChanged?.invoke(startTimeMs, endTimeMs, dragTarget)
                         }
                     }
+                    precisionRunnable?.let { removeCallbacks(it) }
+                    precisionRunnable = null
+                    precisionMode = false
                     dragTarget = DragTarget.NONE
                     isDraggingHandle = false
                     parent?.requestDisallowInterceptTouchEvent(false)

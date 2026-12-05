@@ -67,7 +67,7 @@
                     android:layout_height="80dp"
                     android:layout_gravity="center"
                     android:background="@drawable/circle_primary_container"
-                    android:backgroundTint="#FF4081"
+                    android:backgroundTint="#FFD600"
                     android:alpha="0" />
 
                 <View
@@ -76,7 +76,7 @@
                     android:layout_height="80dp"
                     android:layout_gravity="center"
                     android:background="@drawable/circle_primary_container"
-                    android:backgroundTint="#FF4081"
+                    android:backgroundTint="#FFD600"
                     android:alpha="0" />
 
                 <ImageButton

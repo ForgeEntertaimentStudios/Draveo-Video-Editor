@@ -1,57 +1,57 @@
 <resources>
 
     <!-- PRIMARY: Electric Pink -->
-    <color name="colorPrimary">#FF2A6D</color>
-    <color name="colorPrimaryVariant">#C81D52</color>
-    <color name="colorOnPrimary">#FFFFFF</color>
+    <color name="colorPrimary">#FFD600</color>
+    <color name="colorPrimaryVariant">#C7A600</color>
+    <color name="colorOnPrimary">#1B1B1B</color>
 
     <!-- SECONDARY: Bright Pink Accent -->
-    <color name="colorSecondary">#FF2A6D</color>
-    <color name="colorSecondaryVariant">#C81D52</color>
-    <color name="colorOnSecondary">#FFFFFF</color>
+    <color name="colorSecondary">#FFD600</color>
+    <color name="colorSecondaryVariant">#C7A600</color>
+    <color name="colorOnSecondary">#1B1B1B</color>
 
     <!-- BACKGROUND: OLED Black -->
-    <color name="background">#000000</color>
+    <color name="background">#141414</color>
     <color name="colorOnBackground">#F2F2F2</color>
 
     <!-- SURFACE: Subtle Grays -->
-    <color name="colorSurface">#111114</color>
+    <color name="colorSurface">#1D1D1D</color>
     <color name="colorOnSurface">#F2F2F2</color>
 
     <!-- UI SPECIFIC -->
-    <color name="statusBarColor">#000000</color>
-    <color name="navigationBarColor">#000000</color> <!-- Transparent/floating effect works better if base is black -->
+    <color name="statusBarColor">#141414</color>
+    <color name="navigationBarColor">#141414</color> <!-- Transparent/floating effect works better if base is black -->
     <color name="cinemaBlack">#000000</color>
     <color name="textColor">#F2F2F2</color>
 
     <!-- CONTAINERS (Elevation levels) -->
-    <color name="surfaceContainerLowest">#000000</color>
-    <color name="surfaceContainer">#111114</color>
-    <color name="surfaceContainerHigh">#1A1A20</color>
-    <color name="surfaceVariant">#212128</color>
-    <color name="floatingPanelBackground">#1A1A20</color>
+    <color name="surfaceContainerLowest">#0F0F0F</color>
+    <color name="surfaceContainer">#1D1D1D</color>
+    <color name="surfaceContainerHigh">#262626</color>
+    <color name="surfaceVariant">#2E2E2E</color>
+    <color name="floatingPanelBackground">#262626</color>
 
-    <color name="primaryContainer">#FF2A6D</color>
-    <color name="onPrimaryContainer">#FFFFFF</color>
+    <color name="primaryContainer">#FFD600</color>
+    <color name="onPrimaryContainer">#1B1B1B</color>
 
-    <color name="tertiary">#FFC107</color>
-    <color name="tertiaryContainer">#FFA000</color>
-    <color name="onTertiary">#FFFFFF</color>
+    <color name="tertiary">#FFAB00</color>
+    <color name="tertiaryContainer">#FF8F00</color>
+    <color name="onTertiary">#1B1B1B</color>
 
     <!-- OUTLINES -->
-    <color name="outline">#3F3F4A</color>
-    <color name="outlineVariant">#2C2C35</color>
+    <color name="outline">#3E3E3E</color>
+    <color name="outlineVariant">#2B2B2B</color>
     <color name="iconSecondary">#8A8A93</color>
 
     <!-- TOOL COLORS -->
-    <color name="activeTool">#FF2A6D</color>
-    <color name="activeToolBackground">#2A1118</color> <!-- Subtle pink tint for active tool -->
+    <color name="activeTool">#FFD600</color>
+    <color name="activeToolBackground">#2A2408</color> <!-- Subtle pink tint for active tool -->
     <color name="inactiveTool">#8A8A93</color>
     <color name="inactiveToolBackground">#111114</color>
 
-    <color name="toolTextActive">#FF2A6D</color>
+    <color name="toolTextActive">#FFD600</color>
     <color name="toolTextInactive">#8A8A93</color>
 
-    <color name="sliderHalo">#1A1A20</color>
+    <color name="sliderHalo">#262626</color>
 
 </resources>

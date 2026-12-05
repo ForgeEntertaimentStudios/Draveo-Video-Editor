@@ -2964,7 +2964,7 @@ class VideoEditingActivity : AppCompatActivity() {
                     
                     isRecordingVoiceOver = true
                     tvStatus.text = "Recording... Tap to stop"
-                    btnToggle.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#FF4081"))
+                    btnToggle.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#FFD600"))
                     
                     rippleAnimator.start()
                     rippleAnimator2.start()

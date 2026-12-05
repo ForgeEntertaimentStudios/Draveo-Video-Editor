@@ -110,7 +110,7 @@ class DraggableImageOverlayView @JvmOverloads constructor(
     private val cornerPath = android.graphics.Path()
 
     private val handleFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#FF2A6D")
+        color = Color.parseColor("#FFD600")
         style = Paint.Style.FILL
     }
     

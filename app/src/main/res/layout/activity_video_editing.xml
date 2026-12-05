@@ -878,7 +878,7 @@
             android:layout_height="50dp"
             android:layout_gravity="center"
             android:indeterminate="true"
-            android:indeterminateTint="#FF4081" />
+            android:indeterminateTint="#FFD600" />
     </FrameLayout>
 
     <!-- Floating PiP Container for Timeline Expand Mode -->
