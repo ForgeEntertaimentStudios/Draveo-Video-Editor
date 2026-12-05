@@ -1845,6 +1845,9 @@ class VideoEditingActivity : AppCompatActivity() {
                         handleKeyframeSliderChange(value)
                     }
                 }
+                toolbar.findViewById<com.tharunbirla.librecuts.customviews.EffectControlsPanelView>(R.id.effectControlsPanel)?.also { panel ->
+                    setupEffectControlsPanel(panel)
+                }
             }
         } catch (e: Exception) {
             Log.w(TAG, "Keyframe editing toolbar not found: ${e.message}")
@@ -8162,6 +8165,12 @@ class VideoEditingActivity : AppCompatActivity() {
         toolbar.findViewById<Button>(R.id.btnKeyframeProperty)?.text = "Position"
         toolbar.findViewById<View>(R.id.layoutKeyframeSlider)?.visibility = View.GONE
         
+        effectControlsPanel?.let { panel ->
+            panel.selectedProperty = activeKeyframeProperty
+            panel.layerName = keyframeLayerLabel(op)
+            panel.refresh()
+        }
+        
         // Seek to overlay start position
         val startTime = when (op) {
             is EditOperation.AddImageOverlay -> op.startTimeMs ?: 0L
@@ -8171,6 +8180,197 @@ class VideoEditingActivity : AppCompatActivity() {
         seekToGlobalPosition(startTime, force = true)
         
         updateDraggableOverlayFromKeyframes(startTime)
+    }
+
+    // ── Panel "Controles de Efecto" (motion graphics estilo After Effects) ──────────
+
+    private var effectControlsPanel: com.tharunbirla.librecuts.customviews.EffectControlsPanelView? = null
+
+    private fun setupEffectControlsPanel(panel: com.tharunbirla.librecuts.customviews.EffectControlsPanelView) {
+        effectControlsPanel = panel
+        panel.onClose = { exitKeyframeEditingMode() }
+        panel.onPropertySelected = { name ->
+            activeKeyframeProperty = name
+            panel.selectedProperty = name
+            updateDraggableOverlayFromKeyframes(getGlobalPosition())
+            panel.refresh()
+        }
+        panel.onToggleKeyframe = {
+            handleKeyframeActionClick()
+            panel.refresh()
+        }
+        panel.onPrevKeyframe = { jumpToKeyframe(-1) }
+        panel.onNextKeyframe = { jumpToKeyframe(1) }
+        panel.onValueScrub = { deltaPx -> scrubKeyframeValue(deltaPx) }
+        panel.onSeekFraction = { fraction -> seekToClipFraction(fraction) }
+        panel.propertiesProvider = { effectPropertiesSnapshot(panel) }
+    }
+
+    private fun keyframeClipWindow(): Pair<Long, Long>? {
+        val op = viewModel.project.value?.operations?.find { it.id == viewModel.selectedOperationId.value }
+        return when (op) {
+            is EditOperation.AddText -> {
+                val start = op.startTimeMs ?: 0L
+                val dur = ((op.endTimeMs ?: (start + 10_000L)) - start).coerceAtLeast(1_000L)
+                start to dur
+            }
+            is EditOperation.AddImageOverlay -> {
+                val start = op.startTimeMs ?: 0L
+                val dur = ((op.endTimeMs ?: (start + (op.fileDurationMs ?: 10_000L))) - start).coerceAtLeast(1_000L)
+                start to dur
+            }
+            else -> {
+                val idx = selectedVideoIndex
+                if (idx == null || idx < 0) return null
+                val items = getSequenceItems()
+                val item = items.getOrNull(idx) ?: return null
+                val start = items.take(idx).sumOf { it.trimmedDurationMs }
+                val dur = item.trimmedDurationMs.coerceAtLeast(1_000L)
+                start to dur
+            }
+        }
+    }
+
+    private fun keyframeLayerLabel(op: EditOperation?): String = when (op) {
+        is EditOperation.AddText -> "Capa de texto"
+        is EditOperation.AddImageOverlay ->
+            if (op.fileDurationMs != null && op.fileDurationMs > 0) "Capa de video" else "Capa de imagen"
+        else -> if (selectedVideoIndex != null) "Capa de clip" else ""
+    }
+
+    private fun kfRow(
+        label: String, internal: String, kfs: List<EditOperation.KeyframePoint>,
+        rel: Long, valueText: String, scrub: Boolean
+    ): com.tharunbirla.librecuts.customviews.EffectControlsPanelView.EffectProperty =
+        com.tharunbirla.librecuts.customviews.EffectControlsPanelView.EffectProperty(
+            label = label,
+            internalName = internal,
+            hasKeyframes = kfs.isNotEmpty(),
+            keyframeTimesMs = kfs.map { it.timeMs },
+            hasKeyframeAtPlayhead = kfs.any { Math.abs(it.timeMs - rel) < 150L },
+            valueText = valueText,
+            isValueScrubbbable = scrub
+        )
+
+    private fun effectPropertiesSnapshot(panel: com.tharunbirla.librecuts.customviews.EffectControlsPanelView): List<com.tharunbirla.librecuts.customviews.EffectControlsPanelView.EffectProperty> {
+        val list = ArrayList<com.tharunbirla.librecuts.customviews.EffectControlsPanelView.EffectProperty>()
+        val op = viewModel.project.value?.operations?.find { it.id == viewModel.selectedOperationId.value }
+        val window = keyframeClipWindow() ?: return list
+        val (start, dur) = window
+        val rel = (getGlobalPosition() - start).coerceIn(0L, dur)
+        panel.clipDurationMs = dur
+        panel.playheadFraction = rel.toFloat() / dur.toFloat()
+        if (panel.layerName.isEmpty()) panel.layerName = keyframeLayerLabel(op)
+
+        when (op) {
+            is EditOperation.AddText -> {
+                val curOpacity = if (op.opacityKeyframes.isNotEmpty()) interpolateKeyframes(op.opacityKeyframes, rel, op.opacity) else op.opacity
+                list.add(kfRow("Posición", "Position", op.positionKeyframes, rel, "", false))
+                list.add(kfRow("Opacidad", "Opacity", op.opacityKeyframes, rel, "${(curOpacity * 100f).toInt()} %", true))
+            }
+            is EditOperation.AddImageOverlay -> {
+                val curOpacity = if (op.opacityKeyframes.isNotEmpty()) interpolateKeyframes(op.opacityKeyframes, rel, op.opacity) else op.opacity
+                list.add(kfRow("Posición", "Position", op.positionKeyframes, rel, "", false))
+                list.add(kfRow("Opacidad", "Opacity", op.opacityKeyframes, rel, "${(curOpacity * 100f).toInt()} %", true))
+                if ((op.fileDurationMs ?: 0L) > 0L) {
+                    val curSpeed = if (op.speedKeyframes.isNotEmpty()) interpolateKeyframes(op.speedKeyframes, rel, 1.0f) else 1.0f
+                    list.add(kfRow("Velocidad", "Speed", op.speedKeyframes, rel, String.format("%.2fx", curSpeed), true))
+                }
+                val mc = op.maskConfig
+                if (mc.shape != EditOperation.MaskShape.NONE) {
+                    list.add(kfRow("Posición máscara", "Mask Position", mc.positionKeyframes, rel, "", false))
+                    list.add(kfRow("Tamaño máscara", "Mask Size", mc.sizeKeyframes, rel, "${mc.getInterpolatedSize(rel).toInt()} %", true))
+                    list.add(kfRow("Rotación máscara", "Mask Rotation", mc.rotationKeyframes, rel, "${mc.getInterpolatedRotation(rel).toInt()}°", true))
+                    list.add(kfRow("Suavizado máscara", "Mask Feather", mc.featherKeyframes, rel, "${mc.getInterpolatedFeather(rel).toInt()} px", true))
+                }
+            }
+            else -> {
+                val idx = selectedVideoIndex
+                if (idx != null && idx >= 0) {
+                    val mc = getSequenceItems().getOrNull(idx)?.maskConfig
+                    if (mc != null && mc.shape != EditOperation.MaskShape.NONE) {
+                        list.add(kfRow("Posición máscara", "Mask Position", mc.positionKeyframes, rel, "", false))
+                        list.add(kfRow("Tamaño máscara", "Mask Size", mc.sizeKeyframes, rel, "${mc.getInterpolatedSize(rel).toInt()} %", true))
+                        list.add(kfRow("Rotación máscara", "Mask Rotation", mc.rotationKeyframes, rel, "${mc.getInterpolatedRotation(rel).toInt()}°", true))
+                        list.add(kfRow("Suavizado máscara", "Mask Feather", mc.featherKeyframes, rel, "${mc.getInterpolatedFeather(rel).toInt()} px", true))
+                    }
+                }
+            }
+        }
+        return list
+    }
+
+    private fun jumpToKeyframe(direction: Int) {
+        val panel = effectControlsPanel ?: return
+        val rows = effectPropertiesSnapshot(panel)
+        val sel = rows.firstOrNull { it.internalName == panel.selectedProperty } ?: return
+        val kfs = sel.keyframeTimesMs.sorted()
+        if (kfs.isEmpty()) return
+        val rel = (panel.playheadFraction * panel.clipDurationMs).toLong()
+        val target = if (direction < 0) {
+            kfs.lastOrNull { it < rel - 40L }
+        } else {
+            kfs.firstOrNull { it > rel + 40L }
+        } ?: return
+        seekToClipFraction(target.toFloat() / panel.clipDurationMs.coerceAtLeast(1L))
+    }
+
+    private fun seekToClipFraction(fraction: Float) {
+        val window = keyframeClipWindow() ?: return
+        val (start, dur) = window
+        val target = start + (dur * fraction.coerceIn(0f, 1f)).toLong()
+        seekToGlobalPosition(target, force = true)
+        updateDraggableOverlayFromKeyframes(target)
+        effectControlsPanel?.refresh()
+    }
+
+    private fun scrubKeyframeValue(deltaPx: Float) {
+        val range = keyframePropertyRange() ?: return
+        val current = keyframePropertyValue() ?: return
+        val step = (range.second - range.first) / 220f
+        val next = (current + deltaPx * step).coerceIn(range.first, range.second)
+        handleKeyframeSliderChange(next)
+        effectControlsPanel?.refresh()
+    }
+
+    private fun keyframePropertyRange(): Pair<Float, Float>? = when (activeKeyframeProperty) {
+        "Opacity" -> 0f to 100f
+        "Speed" -> 0.25f to 4f
+        "Mask Size" -> 1f to 200f
+        "Mask Rotation" -> -180f to 180f
+        "Mask Feather" -> 0f to 100f
+        else -> null
+    }
+
+    private fun keyframePropertyValue(): Float? {
+        val op = viewModel.project.value?.operations?.find { it.id == viewModel.selectedOperationId.value }
+            ?: return null
+        val window = keyframeClipWindow() ?: return null
+        val (start, dur) = window
+        val rel = (getGlobalPosition() - start).coerceIn(0L, dur)
+        return when (op) {
+            is EditOperation.AddText -> when (activeKeyframeProperty) {
+                "Opacity" -> (if (op.opacityKeyframes.isNotEmpty()) interpolateKeyframes(op.opacityKeyframes, rel, op.opacity) else op.opacity) * 100f
+                else -> null
+            }
+            is EditOperation.AddImageOverlay -> when (activeKeyframeProperty) {
+                "Opacity" -> (if (op.opacityKeyframes.isNotEmpty()) interpolateKeyframes(op.opacityKeyframes, rel, op.opacity) else op.opacity) * 100f
+                "Speed" -> if (op.speedKeyframes.isNotEmpty()) interpolateKeyframes(op.speedKeyframes, rel, 1.0f) else 1.0f
+                "Mask Size" -> op.maskConfig.getInterpolatedSize(rel)
+                "Mask Rotation" -> op.maskConfig.getInterpolatedRotation(rel)
+                "Mask Feather" -> op.maskConfig.getInterpolatedFeather(rel)
+                else -> null
+            }
+            else -> {
+                val mc = getSequenceItems().getOrNull(selectedVideoIndex ?: -1)?.maskConfig ?: return null
+                when (activeKeyframeProperty) {
+                    "Mask Size" -> mc.getInterpolatedSize(rel)
+                    "Mask Rotation" -> mc.getInterpolatedRotation(rel)
+                    "Mask Feather" -> mc.getInterpolatedFeather(rel)
+                    else -> null
+                }
+            }
+        }
     }
 
     private fun exitKeyframeEditingMode() {
