@@ -40,7 +40,7 @@
     <string name="str_0">0%</string>
     <string name="str_color_filters">Filtros de color</string>
     <string name="str_loop">Bucle</string>
-    <string name="app_name">Draveo Video Editor</string>
+    <string name="app_name">Draveo</string>
     <string name="trim">Cortar</string>
     <string name="split">Dividir</string>
     <string name="str_0_00_0_00">0:00 / 0:00</string>
@@ -78,7 +78,7 @@
     <string name="str_tap_to_start_recording">Pulsa para grabar</string>
     <string name="str_new_project">NUEVO PROYECTO</string>
     <string name="str_tap_to_select_media">Seleccionar medio</string>
-    <string name="str_free_open_source_nlimitless_cr">free. open-source.\nCreatividad sin límites.</string>
+    <string name="str_free_open_source_nlimitless_cr">Gratis. Creatividad sin límites.</string>
     <string name="str_settings">Ajustes</string>
     <string name="str_general">General</string>
     <string name="str_export_folder">Exportar carpeta</string>
@@ -86,7 +86,7 @@
     <string name="str_check_for_updates">Comprobar Actualizaciones</string>
     <string name="str_manually_check_for_the_latest">Actualización manual</string>
     <string name="str_v1_0_beta4">v1.0-beta5</string>
-    <string name="str_a_privacy_friendly_open_source">Un ediror de video, con privacidad, y de código abierto para android.\nExporta videos si marcas de agua localmente.</string>
+    <string name="str_a_privacy_friendly_open_source">Editor de video gratuito y privado para Android.\nExporta sin marca de agua, en tu teléfono.</string>
     <string name="str_support_amp_feedback">Soporte y aportes</string>
     <string name="str_draveo_free_help">Draveo Video Editor es open source. Ayudanos a mantenerlo en GitHub o reportar errores.</string>
     <string name="str_star_on_github">Inicar en GitHub</string>
@@ -97,12 +97,12 @@
     <string name="str_0_0s">0.0s</string>
     <string name="str_fade_out">Desvanecer</string>
     <string name="str_version_1_0">Versión 1.0</string>
-    <string name="str_free_open_source_limitless">Libre, de codigo abierro y sin limites</string>
+    <string name="str_free_open_source_limitless">Gratis. Creatividad sin límites.</string>
     <string name="str_community_amp_support">SOPORTE Y COMUNIDAD</string>
     <string name="str_get_started">Empezar</string>
     <string name="toast_microphone_permission_required">Se requiere permiso para usar el micrófono</string>
     <string name="str_github_sponsors">GitHub Sponsors</string>
-    <string name="str_support_our_open_source_develo">Apoya nuestro desarrollo de código abierto directamente.</string>
+    <string name="str_support_our_open_source_develo">Apoya el desarrollo directamente</string>
     <string name="str_discord_server">Encontrar servidor</string>
     <string name="str_join_us_for_app_updates_and_co">Sumate para actualizaciones y chat comunitario</string>
     <string name="str_troubleshooting_amp_wiki_guide">Wiki de ayuda</string>
@@ -143,6 +143,6 @@
     <string name="str_audio_only">Solo audio</string>
     <string name="str_export_as_an_mp3_audio_file">Exportar como MP3</string>
     <string name="str_export_format_set_to_audio_only">Formato de exportacion puesto a Solo Audio</string>
-    <string name="str_open_source_licenses">Licencias de codigo abierto</string>
+    <string name="str_open_source_licenses">Licencias de bibliotecas</string>
     <string name="str_view_third_party_software_licenses">Ver licencia</string>
 </resources>

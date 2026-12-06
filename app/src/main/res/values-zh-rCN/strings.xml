@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="str_loop">循环</string>
-    <string name="app_name">自由剪辑</string>
+    <string name="app_name">Draveo</string>
     <string name="trim">修剪</string>
     <string name="split">分割</string>
     <string name="export">导出</string>
@@ -77,7 +77,7 @@
     <string name="str_tap_to_start_recording">点击开始录音</string>
     <string name="str_new_project">新建项目</string>
     <string name="str_tap_to_select_media">点击选择媒体</string>
-    <string name="str_free_open_source_nlimitless_cr">免费，开源。\n无限创意。</string>
+    <string name="str_free_open_source_nlimitless_cr">Free. Creativity without limits.</string>
     <string name="str_settings">设置</string>
     <string name="str_general">常规</string>
     <string name="str_export_folder">导出文件夹</string>
@@ -85,7 +85,7 @@
     <string name="str_check_for_updates">检查更新</string>
     <string name="str_manually_check_for_the_latest">手动检查最新版本</string>
     <string name="str_v1_0_beta4">v1.0-beta5</string>
-    <string name="str_a_privacy_friendly_open_source">一款注重隐私的 Android 开源视频编辑器。\n在本地导出无水印视频。</string>
+    <string name="str_a_privacy_friendly_open_source">Free, privacy-friendly video editor for Android.\nExport without watermark, on your phone.</string>
     <string name="str_support_amp_feedback">支持与反馈</string>
     <string name="str_draveo_free_help">Draveo Video Editor 是开源项目。请在 GitHub 上为项目加星或报告错误，帮助我们改进。</string>
     <string name="str_star_on_github">在 GitHub 上加星支持</string>
@@ -96,11 +96,11 @@
     <string name="str_0_0s">0.0s</string>
     <string name="str_fade_out">淡出</string>
     <string name="str_version_1_0">版本 1.0</string>
-    <string name="str_free_open_source_limitless">免费。开源。无限可能。</string>
+    <string name="str_free_open_source_limitless">Free. Creativity without limits.</string>
     <string name="str_community_amp_support">社区与支持</string>
     <string name="str_show_your_appreciation_by_star">为项目仓库加星，以表达您的支持</string>
     <string name="str_github_sponsors">GitHub 赞助者</string>
-    <string name="str_support_our_open_source_develo">直接支持我们的开源开发</string>
+    <string name="str_support_our_open_source_develo">Support development directly</string>
     <string name="str_discord_server">Discord 服务器</string>
     <string name="str_join_us_for_app_updates_and_co">加入我们，获取应用更新并参与社区交流</string>
     <string name="str_troubleshooting_amp_wiki_guide">故障排除与维基指南</string>
@@ -143,7 +143,7 @@
     <string name="str_audio_only">仅音频</string>
     <string name="str_export_as_an_mp3_audio_file">导出为 MP3 音频文件</string>
     <string name="str_export_format_set_to_audio_only">导出格式已设置为仅音频</string>
-    <string name="str_open_source_licenses">开源许可证syndication</string>
+    <string name="str_open_source_licenses">Library licenses</string>
     <string name="str_view_third_party_software_licenses">查看第三方软件许可证</string>
     <string name="str_custom_directory">自定义目录</string>
     <string name="toast_failed_to_set_export_folder">设置导出文件夹失败</string>

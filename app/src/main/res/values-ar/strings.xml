@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="str_loop">تكرار</string>
-    <string name="app_name">Draveo Video Editor</string>
+    <string name="app_name">Draveo</string>
     <string name="trim">قص</string>
     <string name="split">تقسيم</string>
     <string name="export">تصدير</string>
@@ -78,7 +78,7 @@
     <string name="str_tap_to_start_recording">انقر لبدء التسجيل</string>
     <string name="str_new_project">مشروع جديد</string>
     <string name="str_tap_to_select_media">انقر لتحديد الوسائط</string>
-    <string name="str_free_open_source_nlimitless_cr">مجاني، مفتوح المصدر.\n إبداع بلا حدود.</string>
+    <string name="str_free_open_source_nlimitless_cr">مجاني. إبداع بلا حدود.</string>
     <string name="str_settings">الإعدادات</string>
     <string name="str_general">عام</string>
     <string name="str_export_folder">تصدير مجلد</string>
@@ -86,7 +86,7 @@
     <string name="str_check_for_updates">التحقق من التحديثات</string>
     <string name="str_manually_check_for_the_latest">تحقق يدوي من آخر نسخة</string>
     <string name="str_v1_0_beta4">v1.0-beta5</string>
-    <string name="str_a_privacy_friendly_open_source">محرر فيديو مفتوح المصدر صديق للخصوصية لأندوريد.\nتصدير فيديوهات بدون علامة مائية محليًّا.</string>
+    <string name="str_a_privacy_friendly_open_source">محرر فيديو مجاني وخاص لأندرويد.\nصدّر بدون علامة مائية على هاتفك.</string>
     <string name="str_support_amp_feedback">الدعم والملاحظات</string>
     <string name="str_draveo_free_help">Draveo Video Editor برنامج مفتوح المصدر. ساعدنا في تحسينه من خلال وضع نجمة على المشروع في GitHub أو الإبلاغ عن الأخطاء.</string>
     <string name="str_star_on_github">ضع نجمة على GitHub</string>
@@ -97,11 +97,11 @@
     <string name="str_0_0s">0.0s</string>
     <string name="str_fade_out">تلاشي للخارج</string>
     <string name="str_version_1_0">الإصدار 1.0</string>
-    <string name="str_free_open_source_limitless">مجاني. مفتوح المصدر. بلا حدود.</string>
+    <string name="str_free_open_source_limitless">مجاني. إبداع بلا حدود.</string>
     <string name="str_community_amp_support">المجتمع والدعم</string>
     <string name="str_show_your_appreciation_by_star">أظهر تقديرك من خلال وضع نجمة على المستودع</string>
     <string name="str_github_sponsors">رعاة GitHub</string>
-    <string name="str_support_our_open_source_develo">ادعم تطويرنا مفتوح المصدر مباشرةً</string>
+    <string name="str_support_our_open_source_develo">ادعم التطوير مباشرة</string>
     <string name="str_discord_server">سيرفر ديسكورد</string>
     <string name="str_join_us_for_app_updates_and_co">انضم إلينا لتلقي تحديثات التطبيق والدردشة المجتمعية</string>
     <string name="str_troubleshooting_amp_wiki_guide">استكشاف الأخطاء وإصلاحها ودليل ويكي</string>
@@ -144,7 +144,7 @@
     <string name="str_audio_only">صوت فقط</string>
     <string name="str_export_as_an_mp3_audio_file">تصدير كملف صوتي MP3</string>
     <string name="str_export_format_set_to_audio_only">تنسيق التصدير ضُبط إلى الصوت فقط</string>
-    <string name="str_open_source_licenses">تراخيص المصادر المفتوحة</string>
+    <string name="str_open_source_licenses">تراخيص المكتبات</string>
     <string name="str_view_third_party_software_licenses">عرض تراخيص برامج الطرف الثالث</string>
     <string name="str_custom_directory">دليل مخصص</string>
     <string name="toast_failed_to_set_export_folder">فشل في تعيين مجلد التصدير</string>

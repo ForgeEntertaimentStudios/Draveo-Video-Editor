@@ -6,7 +6,7 @@
     <string name="cancel">Katkesta</string>
     <string name="trim">Lõika/kärbi</string>
     <string name="str_trim_video">Lõika videot</string>
-    <string name="app_name">Draveo Video Editor</string>
+    <string name="app_name">Draveo</string>
     <string name="done">Valmis</string>
     <string name="str_export_settings">Eksportimise seadistused</string>
     <string name="str_loop">Korda</string>
@@ -78,7 +78,7 @@
     <string name="str_tap_to_start_recording">Salvestamise alustamiseks puuduta</string>
     <string name="str_new_project">UUS PROJEKT</string>
     <string name="str_tap_to_select_media">Meediumi valimiseks klõpsa</string>
-    <string name="str_free_open_source_nlimitless_cr">tasuta. avatud lähtekoodiga.\npiiramatu loovus.</string>
+    <string name="str_free_open_source_nlimitless_cr">Free. Creativity without limits.</string>
     <string name="str_settings">Seadistused</string>
     <string name="str_general">Üldine</string>
     <string name="str_export_folder">Ekspordikaust</string>
@@ -86,7 +86,7 @@
     <string name="str_check_for_updates">Otsi rakenduse uuendusi</string>
     <string name="str_manually_check_for_the_latest">Otsi uusimat versiooni käsitsi</string>
     <string name="str_v1_0_beta4">v1.0-beta5</string>
-    <string name="str_a_privacy_friendly_open_source">Privaatsussõbralik ja avatud lähtekoodiga videotöötlusrakendus Androidile.\nEkspordi vesimärgita videoid otse oma seadmesse.</string>
+    <string name="str_a_privacy_friendly_open_source">Free, privacy-friendly video editor for Android.\nExport without watermark, on your phone.</string>
     <string name="str_support_amp_feedback">Tugi ja tagasiside</string>
     <string name="str_draveo_free_help">Draveo Video Editor on avatud lähtekoodiga. Aita meil rakendust täiustada, lisades projektile GitHubis tärni või teavitades vigadest.</string>
     <string name="str_star_on_github">Märgi GitHubis tärniga</string>
@@ -97,11 +97,11 @@
     <string name="str_0_0s">0.0s</string>
     <string name="str_fade_out">Väljasulamine</string>
     <string name="str_version_1_0">Version 1.0</string>
-    <string name="str_free_open_source_limitless">Tasuta. Avatud lähtekoodiga. Piiritu.</string>
+    <string name="str_free_open_source_limitless">Free. Creativity without limits.</string>
     <string name="str_community_amp_support">KOGUKOND JA TUGI</string>
     <string name="str_show_your_appreciation_by_star">Näita oma poolehoidu, märkides lähtekoodihoidla tärni</string>
     <string name="str_github_sponsors">GitHubi toetajad</string>
-    <string name="str_support_our_open_source_develo">Toeta meie avatud lähtekoodiga arendust otse</string>
+    <string name="str_support_our_open_source_develo">Support development directly</string>
     <string name="str_discord_server">Discordi server</string>
     <string name="str_join_us_for_app_updates_and_co">Liitu meiega, et saada rakenduse uuendusi ja suhelda kogukonnaga</string>
     <string name="str_troubleshooting_amp_wiki_guide">Veaotsing ja juhend vikis</string>
@@ -144,7 +144,7 @@
     <string name="str_audio_only">Ainult heliriba</string>
     <string name="str_export_as_an_mp3_audio_file">Ekspordi MP3-helifailina</string>
     <string name="str_export_format_set_to_audio_only">Ekspordivorminguks on määratud „Ainult heliriba“</string>
-    <string name="str_open_source_licenses">Avatud lähtekoodiga litsentsid</string>
+    <string name="str_open_source_licenses">Library licenses</string>
     <string name="str_view_third_party_software_licenses">Vaata kolmanda osapoole tarkvara litsentse</string>
     <string name="str_custom_directory">Kohandatud kataloog</string>
     <string name="toast_failed_to_set_export_folder">Ekspordikausta määramine ei õnnestunud</string>

@@ -1,6 +1,6 @@
 # Draveo Video Editor 🎬
 
-Editor de video open-source para Android. Fork de LibreCuts con UI inspirada en Adobe Premiere Pro, motion graphics estilo After Effects y tema amarillo.
+Editor de video gratuito para Android con UI inspirada en Adobe Premiere Pro, motion graphics estilo After Effects y tema amarillo. **Gratis. Creatividad sin límites.**
 
 ## Características
 

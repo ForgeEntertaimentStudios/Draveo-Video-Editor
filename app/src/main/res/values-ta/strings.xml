@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="str_loop">சுழற்சி</string>
-    <string name="app_name">Draveo Video Editor</string>
+    <string name="app_name">Draveo</string>
     <string name="trim">நறுக்கு</string>
     <string name="split">பிரி</string>
     <string name="export">ஏற்றுமதி</string>
@@ -78,7 +78,7 @@
     <string name="str_tap_to_start_recording">பதிவைத் தொடங்க தட்டவும்</string>
     <string name="str_new_project">புதிய திட்டம்</string>
     <string name="str_tap_to_select_media">மீடியாவைத் தேர்ந்தெடுக்க தட்டவும்</string>
-    <string name="str_free_open_source_nlimitless_cr">இலவசம். திறந்த மூலம்.\nஎல்லையற்ற படைப்பாற்றல்.</string>
+    <string name="str_free_open_source_nlimitless_cr">Free. Creativity without limits.</string>
     <string name="str_settings">அமைப்புகள்</string>
     <string name="str_general">பொதுவானவை</string>
     <string name="str_export_folder">ஏற்றுமதி கோப்புறை</string>
@@ -86,7 +86,7 @@
     <string name="str_check_for_updates">புதுப்பிப்புகளைச் சரிபார்க்கவும்</string>
     <string name="str_manually_check_for_the_latest">புதிய பதிப்பை கைமுறையாகச் சரிபார்க்கவும்</string>
     <string name="str_v1_0_beta4">v1.0-beta5</string>
-    <string name="str_a_privacy_friendly_open_source">ஆண்ட்ராய்டுக்கான தனியுரிமைக்கு முன்னுரிமை தரும் திறந்த மூல வீடியோ எடிட்டர்.\nவாட்டர்மார்க் இல்லாத வீடியோக்களை உங்கள் சாதனத்திலேயே ஏற்றுமதி செய்யுங்கள்.</string>
+    <string name="str_a_privacy_friendly_open_source">Free, privacy-friendly video editor for Android.\nExport without watermark, on your phone.</string>
     <string name="str_support_amp_feedback">ஆதரவு &amp; கருத்துகள்</string>
     <string name="str_draveo_free_help">Draveo Video Editor ஒரு திறந்த மூல திட்டம். GitHub இல் ஸ்டார் செய்வதன் மூலமோ அல்லது பிழைகளைப் புகாரளிப்பதன் மூலமோ இதை மேம்படுத்த எங்களுக்கு உதவுங்கள்.</string>
     <string name="str_star_on_github">GitHub-இல் ஸ்டார் செய்யவும்</string>
@@ -97,11 +97,11 @@
     <string name="str_0_0s">0.0s</string>
     <string name="str_fade_out">ஃபேட் அவுட்</string>
     <string name="str_version_1_0">பதிப்பு 1.0</string>
-    <string name="str_free_open_source_limitless">இலவசம். திறந்த மூலம். எல்லையற்றது.</string>
+    <string name="str_free_open_source_limitless">Free. Creativity without limits.</string>
     <string name="str_community_amp_support">சமூகம் &amp; ஆதரவு</string>
     <string name="str_show_your_appreciation_by_star">களஞ்சியத்திற்கு ஸ்டார் செய்து உங்கள் ஆதரவைத் தெரிவிக்கவும்</string>
     <string name="str_github_sponsors">GitHub Sponsors</string>
-    <string name="str_support_our_open_source_develo">எங்களது திறந்த மூல உருவாக்கத்திற்கு நேரடியாக ஆதரவளிக்கவும்</string>
+    <string name="str_support_our_open_source_develo">Support development directly</string>
     <string name="str_discord_server">Discord சர்வர்</string>
     <string name="str_join_us_for_app_updates_and_co">பயன்பாட்டுப் புதுப்பிப்புகள் மற்றும் சமூக உரையாடல்களுக்கு எங்களுடன் இணையுங்கள்</string>
     <string name="str_troubleshooting_amp_wiki_guide">சரிசெய்தல் &amp; விக்கி வழிகாட்டி</string>
@@ -144,7 +144,7 @@
     <string name="str_audio_only">ஆடியோ மட்டும்</string>
     <string name="str_export_as_an_mp3_audio_file">MP3 ஆடியோ கோப்பாக ஏற்றுமதி செய்</string>
     <string name="str_export_format_set_to_audio_only">ஏற்றுமதி வடிவம் \'ஆடியோ மட்டும்\' என அமைக்கப்பட்டது</string>
-    <string name="str_open_source_licenses">Open Source Licenses</string>
+    <string name="str_open_source_licenses">Library licenses</string>
     <string name="str_view_third_party_software_licenses">மூன்றாம் தரப்பு மென்பொருள் உரிமங்களைப் பார்க்கவும்</string>
     <string name="str_custom_directory">தனிப்பயன் அடைவு</string>
     <string name="toast_failed_to_set_export_folder">ஏற்றுமதி கோப்புறையை அமைக்க முடியவில்லை</string>

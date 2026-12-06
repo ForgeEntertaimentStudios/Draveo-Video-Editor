@@ -8282,7 +8282,60 @@ class VideoEditingActivity : AppCompatActivity() {
         panel.onNextKeyframe = { jumpToKeyframe(1) }
         panel.onValueScrub = { deltaPx -> scrubKeyframeValue(deltaPx) }
         panel.onSeekFraction = { fraction -> seekToClipFraction(fraction) }
+        panel.onPreset = { name -> applyMotionPreset(name) }
         panel.propertiesProvider = { effectPropertiesSnapshot(panel) }
+    }
+
+    /**
+     * Presets de motion de un toque (comodidad tipo Alight Motion): crean los
+     * keyframes de entrada/salida sobre la capa seleccionada.
+     */
+    private fun applyMotionPreset(name: String) {
+        val op = viewModel.project.value?.operations?.find { it.id == viewModel.selectedOperationId.value } ?: return
+        fun kf(t: Long, x: Float, y: Float) = EditOperation.KeyframePoint(t, x, y)
+        fun kfO(t: Long, v: Float) = EditOperation.KeyframePoint(t, v)
+        val newOp: EditOperation? = when (op) {
+            is EditOperation.AddText -> {
+                val start = op.startTimeMs ?: 0L
+                val end = op.endTimeMs ?: (start + 5000L)
+                val len = (end - start).coerceAtLeast(400L)
+                val curX = op.relativeX ?: 0.5f
+                val curY = op.relativeY ?: 0.5f
+                val curO = op.opacity
+                when (name) {
+                    "Desvanecer" -> op.copy(opacityKeyframes = listOf(kfO(0L, 0f), kfO(500L, curO)))
+                    "Fundido" -> op.copy(opacityKeyframes = listOf(kfO((len - 500L).coerceAtLeast(0L), curO), kfO(len, 0f)))
+                    "Deslizar" -> op.copy(positionKeyframes = listOf(
+                        kf(0L, (curX - 0.25f).coerceIn(0f, 1f), curY), kf(400L, curX, curY)))
+                    "Elevar" -> op.copy(positionKeyframes = listOf(
+                        kf(0L, curX, (curY + 0.2f).coerceIn(0f, 1f)), kf(600L, curX, curY)))
+                    else -> null
+                }
+            }
+            is EditOperation.AddImageOverlay -> {
+                val start = op.startTimeMs ?: 0L
+                val end = op.endTimeMs ?: (start + 5000L)
+                val len = (end - start).coerceAtLeast(400L)
+                val curX = op.relativeX
+                val curY = op.relativeY
+                val curO = op.opacity
+                when (name) {
+                    "Desvanecer" -> op.copy(opacityKeyframes = listOf(kfO(0L, 0f), kfO(500L, curO)))
+                    "Fundido" -> op.copy(opacityKeyframes = listOf(kfO((len - 500L).coerceAtLeast(0L), curO), kfO(len, 0f)))
+                    "Deslizar" -> op.copy(positionKeyframes = listOf(
+                        kf(0L, (curX - 0.25f).coerceIn(0f, 1f), curY), kf(400L, curX, curY)))
+                    "Elevar" -> op.copy(positionKeyframes = listOf(
+                        kf(0L, curX, (curY + 0.2f).coerceIn(0f, 1f)), kf(600L, curX, curY)))
+                    else -> null
+                }
+            }
+            else -> null
+        }
+        if (newOp != null) {
+            viewModel.updateOperation(newOp)
+            updateDraggableOverlayFromKeyframes(getGlobalPosition())
+            effectControlsPanel?.refresh()
+        }
     }
 
     private fun keyframeClipWindow(): Pair<Long, Long>? {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="str_loop">Slučka</string>
-    <string name="app_name">Draveo Video Editor</string>
+    <string name="app_name">Draveo</string>
     <string name="trim">Strih</string>
     <string name="split">Rozdeliť</string>
     <string name="export">Exportovať</string>
@@ -50,7 +50,7 @@
     <string name="str_tap_to_start_recording">Kliknutím spustíte nahrávanie</string>
     <string name="str_new_project">NOVÝ PROJEKT</string>
     <string name="str_tap_to_select_media">Kliknutím vyberte multimediálny súbor</string>
-    <string name="str_free_open_source_nlimitless_cr">bezplatný s otvoreným zdrojovým kódom.\nneobmedzená kreativita.</string>
+    <string name="str_free_open_source_nlimitless_cr">Free. Creativity without limits.</string>
     <string name="str_settings">Nastavenia</string>
     <string name="str_general">Všeobecné</string>
     <string name="str_export_folder">Priečinok na export</string>
@@ -58,7 +58,7 @@
     <string name="str_check_for_updates">Skontrolovať dostupnosť aktualizácií</string>
     <string name="str_manually_check_for_the_latest">Manuálne skontrolovať, či je k dispozícii najnovšia verzia</string>
     <string name="str_v1_0_beta4">v1.0-beta5</string>
-    <string name="str_a_privacy_friendly_open_source">Videoeditor s ohľadom na súkromie a s otvoreným zdrojovým kódom pre Android.\nUložte si lokálne videá bez vodoznaku.</string>
+    <string name="str_a_privacy_friendly_open_source">Free, privacy-friendly video editor for Android.\nExport without watermark, on your phone.</string>
     <string name="str_support_amp_feedback">Podpora a spätná väzba</string>
     <string name="str_draveo_free_help">Draveo Video Editor je projekt s otvoreným zdrojovým kódom. Pomôžte nám ho vylepšiť tým, že projekt označíte hviezdičkou na GitHub-e alebo nahlásite chyby.</string>
     <string name="str_star_on_github">Dajte hviezdičku na GitHub-e</string>
@@ -69,11 +69,11 @@
     <string name="str_0_0s">0.0s</string>
     <string name="str_fade_out">Postupné stmievanie</string>
     <string name="str_version_1_0">Version 1.0</string>
-    <string name="str_free_open_source_limitless">Bezplatný. S otvoreným zdrojovým kódom. Bez obmedzení.</string>
+    <string name="str_free_open_source_limitless">Free. Creativity without limits.</string>
     <string name="str_community_amp_support">KOMUNITA A PODPORA</string>
     <string name="str_show_your_appreciation_by_star">Prejavte svoje uznanie tým, že označíte príspevok hviezdičkou</string>
     <string name="str_github_sponsors">GitHub sponzori</string>
-    <string name="str_support_our_open_source_develo">Priamo podporte náš vývoj v rámci open source</string>
+    <string name="str_support_our_open_source_develo">Support development directly</string>
     <string name="str_discord_server">Discord Server</string>
     <string name="str_join_us_for_app_updates_and_co">Pripojte sa k nám a získajte novinky o aplikácii a prístup ku komunitnému chatu</string>
     <string name="str_troubleshooting_amp_wiki_guide">Riešenie problémov a návod na Wiki</string>
@@ -167,7 +167,7 @@
     <string name="str_audio_only">Iba zvuk</string>
     <string name="str_export_as_an_mp3_audio_file">Exportovať ako zvukový súbor MP3</string>
     <string name="str_export_format_set_to_audio_only">Formát exportu je nastavený na „Iba zvuk“</string>
-    <string name="str_open_source_licenses">Licencie otvoreného zdrojového kódu</string>
+    <string name="str_open_source_licenses">Library licenses</string>
     <string name="str_view_third_party_software_licenses">Zobraziť licencie softvéru tretích strán</string>
     <string name="str_custom_directory">Vlastný adresár</string>
     <string name="toast_failed_to_set_export_folder">Nepodarilo sa nastaviť priečinok na export</string>

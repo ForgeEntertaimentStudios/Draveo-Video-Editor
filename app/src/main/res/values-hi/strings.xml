@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="str_loop">लूप</string>
-    <string name="app_name">Draveo Video Editor</string>
+    <string name="app_name">Draveo</string>
     <string name="trim">ट्रिम</string>
     <string name="split">स्प्लिट</string>
     <string name="export">निर्यात करें</string>
@@ -78,7 +78,7 @@
     <string name="str_tap_to_start_recording">रिकॉर्डिंग शुरू करने के लिए टैप करें</string>
     <string name="str_new_project">नया प्रोजेक्ट</string>
     <string name="str_tap_to_select_media">मीडिया चुनने के लिए टैप करें</string>
-    <string name="str_free_open_source_nlimitless_cr">मुफ़्त। ओपन-सोर्स।\nअसीमित रचनात्मकता।</string>
+    <string name="str_free_open_source_nlimitless_cr">Free. Creativity without limits.</string>
     <string name="str_settings">सेटिंग्स</string>
     <string name="str_general">सामान्य</string>
     <string name="str_export_folder">निर्यात फ़ोल्डर</string>
@@ -86,7 +86,7 @@
     <string name="str_check_for_updates">अपडेट की जाँच करें</string>
     <string name="str_manually_check_for_the_latest">नवीनतम संस्करण के लिए मैन्युअल रूप से जाँच करें</string>
     <string name="str_v1_0_beta4">v1.0-beta5</string>
-    <string name="str_a_privacy_friendly_open_source">Android के लिए एक गोपनीयता-अनुकूल, ओपन-सोर्स वीडियो एडिटर।\nवॉटरमार्क मुक्त वीडियो को डिवाइस पर स्थानीय रूप से निर्यात करें।</string>
+    <string name="str_a_privacy_friendly_open_source">Free, privacy-friendly video editor for Android.\nExport without watermark, on your phone.</string>
     <string name="str_support_amp_feedback">सहायता और प्रतिक्रिया</string>
     <string name="str_draveo_free_help">Draveo Video Editor ओपन सोर्स है। GitHub पर प्रोजेक्ट को स्टार करके या बग रिपोर्ट करके इसे बेहतर बनाने में हमारी सहायता करें।</string>
     <string name="str_star_on_github">GitHub पर स्टार करें</string>
@@ -97,11 +97,11 @@
     <string name="str_0_0s">0.0s</string>
     <string name="str_fade_out">फ़ेड आउट</string>
     <string name="str_version_1_0">संस्करण 1.0</string>
-    <string name="str_free_open_source_limitless">मुफ़्त। ओपन-सोर्स। असीमित।</string>
+    <string name="str_free_open_source_limitless">Free. Creativity without limits.</string>
     <string name="str_community_amp_support">समुदाय और सहायता</string>
     <string name="str_show_your_appreciation_by_star">रिपॉजिटरी को स्टार देकर अपनी सराहना व्यक्त करें</string>
     <string name="str_github_sponsors">GitHub Sponsors</string>
-    <string name="str_support_our_open_source_develo">हमारे ओपन सोर्स विकास का सीधे समर्थन करें</string>
+    <string name="str_support_our_open_source_develo">Support development directly</string>
     <string name="str_discord_server">Discord सर्वर</string>
     <string name="str_join_us_for_app_updates_and_co">ऐप अपडेट और समुदाय चैट के लिए हमसे जुड़ें</string>
     <string name="str_troubleshooting_amp_wiki_guide">समस्या निवारण और विकी गाइड</string>
@@ -144,7 +144,7 @@
     <string name="str_audio_only">केवल ऑडियो</string>
     <string name="str_export_as_an_mp3_audio_file">MP3 ऑडियो फ़ाइल के रूप में निर्यात करें</string>
     <string name="str_export_format_set_to_audio_only">निर्यात प्रारूप केवल ऑडियो पर सेट किया गया</string>
-    <string name="str_open_source_licenses">ओपन सोर्स लाइसेंस</string>
+    <string name="str_open_source_licenses">Library licenses</string>
     <string name="str_view_third_party_software_licenses">तृतीय-पक्ष सॉफ़्टवेयर लाइसेंस देखें</string>
     <string name="str_custom_directory">कस्टम डायरेक्टरी</string>
     <string name="toast_failed_to_set_export_folder">निर्यात फ़ोल्डर सेट करने में विफल</string>

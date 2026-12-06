@@ -79,7 +79,7 @@ class TimelineProView @JvmOverloads constructor(
         textSize = dp(9f)
         typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
     }
-    private val laneLabelBg = Paint().apply { color = Color.parseColor("#262626CC") }
+    private val laneLabelBg = Paint().apply { color = Color.parseColor("#262626") }
     private val videoClipPaint = Paint().apply { color = Color.parseColor("#6E5FA0") }
     private val imageClipPaint = Paint().apply { color = Color.parseColor("#5A6EA0") }
     private val textClipPaint = Paint().apply { color = Color.parseColor("#A08A3C") }
@@ -108,6 +108,11 @@ class TimelineProView @JvmOverloads constructor(
         color = Color.parseColor("#00000055")
         strokeWidth = dp(1f)
     }
+    private val filmSepPaint = Paint().apply {
+        color = Color.parseColor("#00000040")
+        strokeWidth = dp(1f)
+    }
+    private val clipHeaderPaint = Paint().apply { color = Color.parseColor("#FFFFFF26") }
     private val clipText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#EDEDEF")
         textSize = dp(8f)
@@ -217,6 +222,17 @@ class TimelineProView @JvmOverloads constructor(
                 else -> videoClipPaint
             }
             canvas.drawRect(l, top + dp(2f), r, bottom - dp(2f), paint)
+            // Tira de fotogramas (estilo Premiere) en clips de video/imagen:
+            // separadores verticales + cabecera más clara, para que el clip no
+            // se vea como una barra estirada sin contenido.
+            if (c.kind == 0 || c.kind == 1) {
+                canvas.drawRect(l, top + dp(2f), r, top + dp(8f), clipHeaderPaint)
+                var fx = l + dp(14f)
+                while (fx < r - dp(2f)) {
+                    canvas.drawLine(fx, top + dp(9f), fx, bottom - dp(3f), filmSepPaint)
+                    fx += dp(14f)
+                }
+            }
             // nombre/id pequeño
             if (r - l > dp(24f)) {
                 canvas.drawText(clipLabel(c), l + dp(3f), bottom - dp(4f), clipText)

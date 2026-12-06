@@ -71,11 +71,16 @@ class EffectControlsPanelView @JvmOverloads constructor(
     var onSeekFraction: ((fraction: Float) -> Unit)? = null
     var onClose: (() -> Unit)? = null
 
+    /** Presets de motion de un toque (comodidad tipo Alight Motion). */
+    var onPreset: ((name: String) -> Unit)? = null
+    val presets = listOf("Desvanecer", "Fundido", "Deslizar", "Elevar")
+
     // ── Geometry (dp) ──────────────────────────────────────────────────────────
     private fun dp(v: Float): Float = v * resources.displayMetrics.density
     private val headerH = dp(40f)
     private val rowH = dp(42f)
     private val laneH = dp(46f)
+    private val presetRowH = dp(36f)
     private val pad = dp(12f)
     private val ctrlZone = dp(120f) // right zone holding ◀ ◆ ▶
     private val laneTop get() = headerH + rows.size * rowH
@@ -140,6 +145,14 @@ class EffectControlsPanelView @JvmOverloads constructor(
     private val stopwatchPath = Path()
     private val diamondPath = Path()
     private val arrowPath = Path()
+    private val presetChipBg = Paint().apply { color = Color.parseColor("#262626") }
+    private val presetChipStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = cSeparator; style = Paint.Style.STROKE; strokeWidth = dp(1f)
+    }
+    private val presetText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = cAccent; textSize = dp(10f); isFakeBoldText = true
+    }
+    private val chipRect = RectF()
 
     // ── State ──────────────────────────────────────────────────────────────────
     private var rows: List<EffectProperty> = emptyList()
@@ -160,12 +173,13 @@ class EffectControlsPanelView @JvmOverloads constructor(
         const val HIT_NEXT = 5
         const val HIT_VALUE = 6
         const val HIT_LANE = 7
+        const val HIT_PRESET = 8
     }
 
     // ── Measure ────────────────────────────────────────────────────────────────
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         rows = propertiesProvider?.invoke() ?: emptyList()
-        val desired = (headerH + rows.size * rowH + laneH + dp(2f)).toInt()
+        val desired = (headerH + rows.size * rowH + laneH + presetRowH + dp(2f)).toInt()
         val hMode = MeasureSpec.getMode(heightMeasureSpec)
         val hSize = MeasureSpec.getSize(heightMeasureSpec)
         val height = when (hMode) {
@@ -175,7 +189,7 @@ class EffectControlsPanelView @JvmOverloads constructor(
         }
         setMeasuredDimension(
             MeasureSpec.getSize(widthMeasureSpec),
-            max(height, (headerH + rowH + laneH).toInt())
+            max(height, (headerH + rowH + laneH + presetRowH).toInt())
         )
     }
 
@@ -292,6 +306,24 @@ class EffectControlsPanelView @JvmOverloads constructor(
             drawDiamond(canvas, phX, laneTopY + dp(6f), dp(4.5f), filled = true, enabled = true)
 
             hits.add(Hit(HIT_LANE, 0f, laneTopY, w, laneBotY))
+
+            // ── Fila de presets (motion de un toque) ──
+            val presetTop = laneBotY
+            if (presetTop + presetRowH <= height) {
+                val gap = dp(6f)
+                val chipW = (w - pad * 2 - gap * (presets.size - 1)) / presets.size
+                val chipH = presetRowH - dp(8f)
+                val cy = presetTop + dp(4f)
+                presets.forEachIndexed { i, name ->
+                    val cx = pad + i * (chipW + gap)
+                    chipRect.set(cx, cy, cx + chipW, cy + chipH)
+                    canvas.drawRoundRect(chipRect, dp(6f), dp(6f), presetChipBg)
+                    canvas.drawRoundRect(chipRect, dp(6f), dp(6f), presetChipStroke)
+                    val tw = presetText.measureText(name)
+                    canvas.drawText(name, cx + (chipW - tw) / 2f, cy + chipH / 2f + dp(3.5f), presetText)
+                    hits.add(Hit(HIT_PRESET, cx, presetTop, cx + chipW, presetTop + presetRowH, name))
+                }
+            }
         }
 
         // Keep the playhead live during playback (loop stops automatically when GONE).
@@ -374,6 +406,10 @@ class EffectControlsPanelView @JvmOverloads constructor(
                     HIT_LANE -> {
                         isLaneScrubbing = true
                         seekLane(event.x)
+                    }
+                    HIT_PRESET -> {
+                        onPreset?.invoke(hit.data)
+                        performHaptic(HapticFeedbackConstants.VIRTUAL_KEY)
                     }
                 }
                 return true

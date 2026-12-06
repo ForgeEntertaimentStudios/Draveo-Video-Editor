@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Draveo Video Editor</string>
+    <string name="app_name">Draveo</string>
     <string name="trim">Bijsnijden</string>
     <string name="split">Splitsen</string>
     <string name="export">Exporteren</string>
@@ -73,7 +73,7 @@
     <string name="str_tap_to_start_recording">Tik om op te nemen</string>
     <string name="str_new_project">NIEUW PROJECT</string>
     <string name="str_tap_to_select_media">Tik om media te selecteren</string>
-    <string name="str_free_open_source_nlimitless_cr">gratis. open-source.\ngrenzeloze creativiteit.</string>
+    <string name="str_free_open_source_nlimitless_cr">Free. Creativity without limits.</string>
     <string name="str_settings">Instellingen</string>
     <string name="str_general">Algemeen</string>
     <string name="str_export_folder">Exportmap</string>
@@ -81,7 +81,7 @@
     <string name="str_check_for_updates">Controleren op updates</string>
     <string name="str_manually_check_for_the_latest">Handmatig op updates controleren</string>
     <string name="str_v1_0_beta4">v1.0-beta5</string>
-    <string name="str_a_privacy_friendly_open_source">Een privacy vriendelijke, open source videobewerker voor Android.\nExporteer watermerkvrije video\'s lokaal.</string>
+    <string name="str_a_privacy_friendly_open_source">Free, privacy-friendly video editor for Android.\nExport without watermark, on your phone.</string>
     <string name="str_support_amp_feedback">Ondersteuning &amp; Feedback</string>
     <string name="str_draveo_free_help">Draveo Video Editor is open source. Help ons door het project op GitHub een sterretje te geven of bugs te melden.</string>
     <string name="str_star_on_github">Ster op GitHub</string>
@@ -90,11 +90,11 @@
     <string name="str_made_by_tharun_birla">Gemaakt door Tharun Birla</string>
     <string name="str_0_0s">0.0s</string>
     <string name="str_version_1_0">Versie 1.0</string>
-    <string name="str_free_open_source_limitless">Gratis. Open-Source. Grenzeloos.</string>
+    <string name="str_free_open_source_limitless">Free. Creativity without limits.</string>
     <string name="str_community_amp_support">COMMUNITY &amp; ONDERSTEUNING</string>
     <string name="str_show_your_appreciation_by_star">Toon je waardering door de rep een ster te geven</string>
     <string name="str_github_sponsors">GitHub Sponsors</string>
-    <string name="str_support_our_open_source_develo">Steun onze open source ontwikkeling direct</string>
+    <string name="str_support_our_open_source_develo">Support development directly</string>
     <string name="str_discord_server">Discord Server</string>
     <string name="str_troubleshooting_amp_wiki_guide">Problemen oplossen en Wiki Gids</string>
     <string name="str_if_you_encounter_any_export_is">Als je exportproblemen of renderfouten hebt, tik hier om onze wikigids voor probleemoplossing en foutcodes te lezen.</string>
@@ -131,7 +131,7 @@
     <string name="str_audio_only">Alleen geluid</string>
     <string name="str_export_as_an_mp3_audio_file">Exporteer als MP3 bestand</string>
     <string name="str_export_format_set_to_audio_only">Export formaat op alleen geluid ingesteld</string>
-    <string name="str_open_source_licenses">Open-Source licenties</string>
+    <string name="str_open_source_licenses">Library licenses</string>
     <string name="str_view_third_party_software_licenses">Softwarelicenties van derden bekijken</string>
     <string name="str_custom_directory">Andere map</string>
     <string name="toast_failed_to_set_export_folder">Kon exportmap niet instellen</string>

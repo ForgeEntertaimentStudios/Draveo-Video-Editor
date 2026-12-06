@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="str_loop">Ulangi</string>
-    <string name="app_name">Draveo Video Editor</string>
+    <string name="app_name">Draveo</string>
     <string name="trim">Potong</string>
     <string name="split">Pisah</string>
     <string name="export">Ekspor</string>
@@ -78,7 +78,7 @@
     <string name="str_tap_to_start_recording">Ketuk untuk mulai merekam</string>
     <string name="str_new_project">PROYEK BARU</string>
     <string name="str_tap_to_select_media">Ketuk untuk pilih media</string>
-    <string name="str_free_open_source_nlimitless_cr">gratis. open-source.\nkreativitas tanpa batas.</string>
+    <string name="str_free_open_source_nlimitless_cr">Free. Creativity without limits.</string>
     <string name="str_settings">Pengaturan</string>
     <string name="str_general">Umum</string>
     <string name="str_export_folder">Folder Ekspor</string>
@@ -86,7 +86,7 @@
     <string name="str_check_for_updates">Cek Pembaruan</string>
     <string name="str_manually_check_for_the_latest">Cek manual versi terbaru</string>
     <string name="str_v1_0_beta4">v1.0-beta5</string>
-    <string name="str_a_privacy_friendly_open_source">Editor video open source yang ramah privasi untuk Android.\nEkspor video tanpa watermark secara lokal.</string>
+    <string name="str_a_privacy_friendly_open_source">Free, privacy-friendly video editor for Android.\nExport without watermark, on your phone.</string>
     <string name="str_support_amp_feedback">Dukungan &amp; Masukan</string>
     <string name="str_draveo_free_help">Draveo Video Editor adalah open source. Bantu kami berkembang dengan memberi bintang di GitHub atau laporkan bug.</string>
     <string name="str_star_on_github">Beri Bintang di GitHub</string>
@@ -97,11 +97,11 @@
     <string name="str_0_0s">0.0s</string>
     <string name="str_fade_out">Fade Out</string>
     <string name="str_version_1_0">Versi 1.0</string>
-    <string name="str_free_open_source_limitless">Gratis. Open-Source. Tanpa Batas.</string>
+    <string name="str_free_open_source_limitless">Free. Creativity without limits.</string>
     <string name="str_community_amp_support">KOMUNITAS &amp; DUKUNGAN</string>
     <string name="str_show_your_appreciation_by_star">Tunjukkan apresiasi dengan memberi bintang pada repo</string>
     <string name="str_github_sponsors">GitHub Sponsors</string>
-    <string name="str_support_our_open_source_develo">Dukung pengembangan open source kami secara langsung</string>
+    <string name="str_support_our_open_source_develo">Support development directly</string>
     <string name="str_discord_server">Server Discord</string>
     <string name="str_join_us_for_app_updates_and_co">Bergabung untuk update aplikasi dan obrolan komunitas</string>
     <string name="str_troubleshooting_amp_wiki_guide">Panduan Troubleshooting &amp; Wiki</string>
@@ -144,7 +144,7 @@
     <string name="str_audio_only">Audio Saja</string>
     <string name="str_export_as_an_mp3_audio_file">Ekspor sebagai file audio MP3</string>
     <string name="str_export_format_set_to_audio_only">Format ekspor diatur ke Audio Saja</string>
-    <string name="str_open_source_licenses">Lisensi Open Source</string>
+    <string name="str_open_source_licenses">Library licenses</string>
     <string name="str_view_third_party_software_licenses">Lihat lisensi software pihak ketiga</string>
     <string name="str_custom_directory">Direktori Kustom</string>
     <string name="toast_failed_to_set_export_folder">Gagal mengatur folder ekspor</string>

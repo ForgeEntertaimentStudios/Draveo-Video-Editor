@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="str_loop">Ciclo</string>
-    <string name="app_name">Draveo Video Editor</string>
+    <string name="app_name">Draveo</string>
     <string name="trim">Taglio</string>
     <string name="split">Dividi</string>
     <string name="export">Esportazione</string>
@@ -78,7 +78,7 @@
     <string name="str_tap_to_start_recording">Tocca per iniziare a registrare</string>
     <string name="str_new_project">NUOVO PROGETTO</string>
     <string name="str_tap_to_select_media">Tocca per selezionare media</string>
-    <string name="str_free_open_source_nlimitless_cr">libero. open-source.\ncreatività illimitata.</string>
+    <string name="str_free_open_source_nlimitless_cr">Free. Creativity without limits.</string>
     <string name="str_settings">Impostazioni</string>
     <string name="str_general">Generale</string>
     <string name="str_export_folder">Cartella di Esportazione</string>
@@ -86,7 +86,7 @@
     <string name="str_check_for_updates">Controlla Aggiornamenti</string>
     <string name="str_manually_check_for_the_latest">Verifica manualmente l\'ultima versione</string>
     <string name="str_v1_0_beta4">v1.0-beta5</string>
-    <string name="str_a_privacy_friendly_open_source">Un editor di video rispettoso della privacy, open source, per Android.\nEsporta localmente video senza alcun watermark.</string>
+    <string name="str_a_privacy_friendly_open_source">Free, privacy-friendly video editor for Android.\nExport without watermark, on your phone.</string>
     <string name="str_support_amp_feedback">Supporto &amp; Feedback</string>
     <string name="str_draveo_free_help">Draveo Video Editor è open source. Aiutaci a migliorare lasciando una Stella su GitHub o segnalando bug.</string>
     <string name="str_star_on_github">Lascia una Stella su GitHub</string>
@@ -97,11 +97,11 @@
     <string name="str_0_0s">0.0s</string>
     <string name="str_fade_out">Dissolvenza in Uscita</string>
     <string name="str_version_1_0">Versione 1.0</string>
-    <string name="str_free_open_source_limitless">Libero. Open-Source. Illimitato.</string>
+    <string name="str_free_open_source_limitless">Free. Creativity without limits.</string>
     <string name="str_community_amp_support">COMUNITÀ &amp; SUPPORTO</string>
     <string name="str_show_your_appreciation_by_star">Mostra il tuo gradimento lasciando una stella al repo</string>
     <string name="str_github_sponsors">Sponsor GitHub</string>
-    <string name="str_support_our_open_source_develo">Supporta il nostro sviluppo open source direttamente</string>
+    <string name="str_support_our_open_source_develo">Support development directly</string>
     <string name="str_discord_server">Server Discord</string>
     <string name="str_join_us_for_app_updates_and_co">Unisciti per aggiornamenti app e chat con la community</string>
     <string name="str_troubleshooting_amp_wiki_guide">Risoluzione problemi &amp; Guida Wiki</string>
@@ -144,7 +144,7 @@
     <string name="str_audio_only">Solo Audio</string>
     <string name="str_export_as_an_mp3_audio_file">Esporta come file audio MP3</string>
     <string name="str_export_format_set_to_audio_only">Formato di esportazione impostato a Solo Audio</string>
-    <string name="str_open_source_licenses">Licenze Open Source</string>
+    <string name="str_open_source_licenses">Library licenses</string>
     <string name="str_view_third_party_software_licenses">Vedi licenze software di terze parti</string>
     <string name="str_custom_directory">Percorso Personalizzato</string>
     <string name="toast_failed_to_set_export_folder">Impossibile impostare cartella di esportazione</string>
