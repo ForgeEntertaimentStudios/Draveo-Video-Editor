@@ -1,6 +1,36 @@
-MIT License
+DRAVEO VIDEO EDITOR
+Copyright (c) 2026 Forge Entertainment Studios
 
-Copyright (c) 2024 Tharun Birla
+LICENCIA DE SOFTWARE PROPIETARIO — USO GRATUITO (FREEWARE)
+
+1. Se permite el uso personal y comercial de Draveo Video Editor de forma
+   totalmente gratuita, sin límite de tiempo ni funciones bloqueadas.
+
+2. Queda prohibido modificar, realizar ingeniería inversa, descompilar o
+   crear obras derivadas del código fuente o de los binarios, salvo lo
+   permitido expresamente por la ley aplicable.
+
+3. Se permite redistribuir el APK oficial SIN MODIFICAR, sin coste y
+   incluyendo este aviso completo.
+
+4. EL SOFTWARE SE PROPORCIONA "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO,
+   EXPRESA O IMPLÍCITA. EN NINGÚN CASO LOS AUTORES SERÁN RESPONSABLES DE
+   DAÑOS DERIVADOS DEL USO DEL SOFTWARE.
+
+5. "Draveo", "Draveo Video Editor" y su logotipo son marcas de
+   Forge Entertainment Studios.
+
+6. El código fuente de esta aplicación NO es público (closed source).
+
+------------------------------------------------------------------------------
+
+AVISO DE TERCEROS (conservado conforme a la licencia MIT original)
+
+This application is based on LibreCuts, Copyright (c) 2024 Tharun Birla,
+licensed under the MIT License. The MIT license text below applies to the
+portions of code derived from LibreCuts.
+
+MIT License
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
