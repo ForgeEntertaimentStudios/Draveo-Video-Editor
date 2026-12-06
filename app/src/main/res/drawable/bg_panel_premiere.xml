@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Panel estilo Adobe Premiere Pro: carbón con borde fino y esquinas sutiles -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/surfaceContainerHigh" />
+    <stroke
+        android:width="1dp"
+        android:color="@color/outlineVariant" />
+    <corners android:radius="4dp" />
+</shape>

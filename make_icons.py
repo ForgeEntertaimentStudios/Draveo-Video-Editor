@@ -1,60 +1,70 @@
 #!/usr/bin/env python3
-"""Genera los iconos del launcher de Draveo Video Editor desde logo_src.png."""
+"""Regenera los iconos de Draveo con el logo PERFECTAMENTE centrado.
+- Detecta el bbox del contenido (píxeles no negros) para centrar exacto.
+- Adaptive foreground: contenido al 61% del lienzo (zona segura 66/108 del icono adaptativo).
+- Legacy: contenido al 80% centrado. Round: recorte circular.
+"""
 import os
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 SRC = "logo_src.png"
 RES = "app/src/main/res"
 
 logo = Image.open(SRC).convert("RGB")
-print("logo:", logo.size)
+# Bbox del contenido: todo lo que no sea casi negro
+gray = logo.convert("L")
+bbox = gray.point(lambda p: 255 if p > 28 else 0).getbbox()
+print("bbox contenido:", bbox)
+content = logo.crop(bbox)
 
-# 1) Adaptive foreground: full-bleed 432x432 (el fondo negro del logo coincide
-#    con el background del adaptive icon, así que el recorte circular es invisible).
-fg_dir = os.path.join(RES, "drawable-nodpi")
-os.makedirs(fg_dir, exist_ok=True)
-fg = logo.resize((432, 432), Image.LANCZOS)
-fg.save(os.path.join(fg_dir, "ic_launcher_fg.png"), optimize=True)
-print("adaptive fg ok")
+# Cuadrado centrado en el contenido
+w, h = content.size
+side = max(w, h)
+sq = Image.new("RGB", (side, side), (0, 0, 0))
+sq.paste(content, ((side - w) // 2, (side - h) // 2))
+print("contenido cuadrado:", sq.size)
 
-# 2) Legacy icons per density
+def scaled_canvas(target, fill_ratio):
+    canvas = Image.new("RGB", (target, target), (0, 0, 0))
+    inner = int(target * fill_ratio)
+    im = sq.resize((inner, inner), Image.LANCZOS)
+    canvas.paste(im, ((target - inner) // 2, (target - inner) // 2))
+    return canvas
+
+# 1) Adaptive foreground: contenido al 61% del lienzo 432 (zona segura)
+fg = scaled_canvas(432, 0.61)
+os.makedirs(os.path.join(RES, "drawable-nodpi"), exist_ok=True)
+fg.save(os.path.join(RES, "drawable-nodpi", "ic_launcher_fg.png"), optimize=True)
+
+# 2) Legacy por densidad (80%)
 DENSITIES = {
-    "mipmap-mdpi": 48,
-    "mipmap-hdpi": 72,
-    "mipmap-xhdpi": 96,
-    "mipmap-xxhdpi": 144,
-    "mipmap-xxxhdpi": 192,
+    "mipmap-mdpi": 48, "mipmap-hdpi": 72, "mipmap-xhdpi": 96,
+    "mipmap-xxhdpi": 144, "mipmap-xxxhdpi": 192,
 }
-
-def save_icon(img, path):
-    try:
-        img.save(path, "WEBP", quality=90)
-        return "webp"
-    except Exception as e:
-        # fallback: png with same basename
-        base = os.path.splitext(path)[0]
-        img.save(base + ".png", optimize=True)
-        if os.path.exists(path):
-            os.remove(path)
-        return "png"
-
 for folder, size in DENSITIES.items():
     d = os.path.join(RES, folder)
     if not os.path.isdir(d):
-        print("skip", folder)
         continue
-    sq = logo.resize((size, size), Image.LANCZOS)
-
-    # square
-    fmt = save_icon(sq, os.path.join(d, "ic_launcher.webp"))
-
-    # round: circular mask
+    img = scaled_canvas(size, 0.80)
+    try:
+        img.save(os.path.join(d, "ic_launcher.webp"), "WEBP", quality=92)
+        fmt = "webp"
+    except Exception:
+        img.save(os.path.join(d, "ic_launcher.png"), optimize=True)
+        if os.path.exists(os.path.join(d, "ic_launcher.webp")):
+            os.remove(os.path.join(d, "ic_launcher.webp"))
+        fmt = "png"
     mask = Image.new("L", (size, size), 0)
     ImageDraw.Draw(mask).ellipse((0, 0, size, size), fill=255)
-    rnd = sq.convert("RGBA")
+    rnd = img.convert("RGBA")
     rnd.putalpha(mask)
-    save_icon(rnd, os.path.join(d, "ic_launcher_round.webp"))
+    try:
+        rnd.save(os.path.join(d, "ic_launcher_round.webp"), "WEBP", quality=92)
+        if fmt == "png" and os.path.exists(os.path.join(d, "ic_launcher_round.webp")):
+            os.remove(os.path.join(d, "ic_launcher_round.webp"))
+            rnd.save(os.path.join(d, "ic_launcher_round.png"), optimize=True)
+    except Exception:
+        rnd.save(os.path.join(d, "ic_launcher_round.png"), optimize=True)
+    print(folder, size, "ok")
 
-    print(folder, size, fmt)
-
-print("done")
+print("ICONOS CENTRADOS OK")

@@ -157,7 +157,7 @@
                     android:scaleType="centerCrop"
                     android:background="@color/cinemaBlack" />
 
-                <com.tharunbirla.librecuts.customviews.MaskedFrameLayout
+                <com.forgeentertainment.draveo.customviews.MaskedFrameLayout
                     android:id="@+id/mainVideoMaskContainer"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent">
@@ -178,50 +178,50 @@
                         android:background="@android:color/transparent"
                         app:shutter_background_color="@android:color/transparent"/>
 
-                    <com.tharunbirla.librecuts.customviews.TransitionPreviewOverlayView
+                    <com.forgeentertainment.draveo.customviews.TransitionPreviewOverlayView
                         android:id="@+id/transitionPreviewOverlayView"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:visibility="gone"/>
-                </com.tharunbirla.librecuts.customviews.MaskedFrameLayout>
+                </com.forgeentertainment.draveo.customviews.MaskedFrameLayout>
             </FrameLayout>
 
 
-            <com.tharunbirla.librecuts.customviews.TextOverlayView
+            <com.forgeentertainment.draveo.customviews.TextOverlayView
                 android:id="@+id/textOverlayView"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"/>
 
-            <com.tharunbirla.librecuts.customviews.DraggableTextOverlayView
+            <com.forgeentertainment.draveo.customviews.DraggableTextOverlayView
                 android:id="@+id/draggableTextOverlay"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:visibility="gone" />
 
-            <com.tharunbirla.librecuts.customviews.ImageOverlayView
+            <com.forgeentertainment.draveo.customviews.ImageOverlayView
                 android:id="@+id/imageOverlayView"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"/>
 
-            <com.tharunbirla.librecuts.customviews.DraggableImageOverlayView
+            <com.forgeentertainment.draveo.customviews.DraggableImageOverlayView
                 android:id="@+id/draggableImageOverlay"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:visibility="gone" />
 
-            <com.tharunbirla.librecuts.customviews.CropOverlayView
+            <com.forgeentertainment.draveo.customviews.CropOverlayView
                 android:id="@+id/cropOverlayView"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:visibility="gone" />
 
-            <com.tharunbirla.librecuts.customviews.VideoMaskOverlayView
+            <com.forgeentertainment.draveo.customviews.VideoMaskOverlayView
                 android:id="@+id/videoMaskOverlayView"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:visibility="gone" />
 
-            <com.tharunbirla.librecuts.customviews.HandwritingCanvasView
+            <com.forgeentertainment.draveo.customviews.HandwritingCanvasView
                 android:id="@+id/handwritingCanvasView"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -275,9 +275,20 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:background="@color/surfaceContainerHigh"
+            android:background="@drawable/bg_panel_premiere"
             android:paddingTop="4dp"
             android:paddingBottom="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="2dp"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.12"
+                android:text="LÍNEA DE TIEMPO"
+                android:textColor="@color/iconSecondary"
+                android:textSize="9sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -347,9 +358,9 @@
 
                 <ImageButton
                     android:id="@+id/btnPlayPause"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:background="@drawable/circle_primary_container"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
                     android:src="@drawable/ic_play_24"
                     android:padding="10dp"
                     android:scaleType="fitCenter"
@@ -421,6 +432,11 @@
                     android:textColor="@color/colorPrimary"
                     android:textSize="11sp" />
 
+                <com.forgeentertainment.draveo.timeline.TimelineProView
+                    android:id="@+id/timelineProView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
                 <HorizontalScrollView
                     android:id="@+id/timelineHorizontalScroll"
                     android:layout_width="match_parent"
@@ -436,7 +452,7 @@
                         android:orientation="vertical"
                         android:clipChildren="false">
 
-                        <com.tharunbirla.librecuts.customviews.TimeRulerView
+                        <com.forgeentertainment.draveo.customviews.TimeRulerView
                             android:id="@+id/timeRulerView"
                             android:layout_width="wrap_content"
                             android:layout_height="28dp"
@@ -520,7 +536,7 @@
                     android:padding="8dp"
                     app:tint="@color/colorOnPrimary" />
 
-                <com.tharunbirla.librecuts.customviews.CustomVideoSeeker
+                <com.forgeentertainment.draveo.customviews.CustomVideoSeeker
                     android:id="@+id/customVideoSeeker"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"

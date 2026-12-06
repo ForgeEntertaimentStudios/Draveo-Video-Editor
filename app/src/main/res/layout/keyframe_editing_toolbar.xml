@@ -28,7 +28,7 @@
             android:scrollbars="none"
             android:overScrollMode="never">
 
-            <com.tharunbirla.librecuts.customviews.EffectControlsPanelView
+            <com.forgeentertainment.draveo.customviews.EffectControlsPanelView
                 android:id="@+id/effectControlsPanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
