@@ -7190,7 +7190,7 @@ class VideoEditingActivity : AppCompatActivity() {
         if (tvTimelineTimecode == null) {
             tvTimelineTimecode = findViewById(R.id.tvTimelineTimecode)
         }
-        tvTimelineTimecode?.text = formatTimecode(current)
+        tvTimelineTimecode?.text = formatTimecode(current.toLong())
         if (::tvFullscreenCurrentTime.isInitialized) {
             tvFullscreenCurrentTime.text = formatDuration(current)
         }
