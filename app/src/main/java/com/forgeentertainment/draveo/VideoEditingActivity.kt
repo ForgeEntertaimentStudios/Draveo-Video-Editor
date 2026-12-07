@@ -1886,6 +1886,13 @@ class VideoEditingActivity : AppCompatActivity() {
             mediaOverlayAction()
         }
 
+        // Sticker: misma comodidad, una pulsación abre el flujo de imagen superpuesta
+        findViewById<ImageButton>(R.id.btnSticker)?.setBounceClickListener {
+            setActiveToolButton(R.id.btnMediaOverlay)
+            mediaOverlayAction()
+        }
+        setupAutoRippleButton()
+
         findViewById<ImageButton>(R.id.btnAudio).setBounceClickListener {
             setActiveToolButton(R.id.btnAudio)
             audioAction()
@@ -5596,6 +5603,7 @@ class VideoEditingActivity : AppCompatActivity() {
         imageOverlayView?.currentPositionMs = globalPos
         tvTimelineTimecode?.text = formatTimecode(globalPos)
         ensureNativeTimeline(globalPos)
+        if (autoRippleEnabled) checkAutoRipple(globalPos)
 
         if (isKeyframeEditingMode) {
             updateDraggableOverlayFromKeyframes(globalPos)
@@ -8197,6 +8205,61 @@ class VideoEditingActivity : AppCompatActivity() {
     private var nativeTimeline: com.forgeentertainment.draveo.timeline.NativeTimeline? = null
     private var timelineProView: com.forgeentertainment.draveo.timeline.TimelineProView? = null
     private var nativeSeedHash = 0L
+    private var audioSeedCount = 0
+
+    // ── Ondulación automática (pulso visual en los beats de la música) ──────────
+    private var autoRippleEnabled = false
+    private var lastRippleBeatIdx = -1
+    private var lastRippleCheckMs = 0L
+
+    private fun setupAutoRippleButton() {
+        findViewById<ImageButton>(R.id.btnAutoRipple)?.setBounceClickListener {
+            autoRippleEnabled = !autoRippleEnabled
+            val btn = findViewById<ImageButton>(R.id.btnAutoRipple)
+            btn?.alpha = if (autoRippleEnabled) 1f else 0.45f
+            btn?.setColorFilter(getColor(if (autoRippleEnabled) R.color.colorPrimary else R.color.toolTextInactive))
+            Toast.makeText(
+                this,
+                if (autoRippleEnabled) "Ondulación automática activada" else "Ondulación automática desactivada",
+                Toast.LENGTH_SHORT
+            ).show()
+            lastRippleBeatIdx = -1
+            lastRippleCheckMs = 0L
+        }
+    }
+
+    private fun checkAutoRipple(globalMs: Long) {
+        val audioOp = viewModel.project.value?.operations?.filterIsInstance<EditOperation.AddBackgroundAudio>()?.firstOrNull() ?: return
+        val beats = audioOp.beats
+        if (beats.isNullOrEmpty()) return
+        val audioStart = audioOp.startTimeMs ?: 0L
+        val t = globalMs - audioStart
+        if (t < lastRippleCheckMs) {
+            // seek hacia atrás: reiniciar el rastreo de beats
+            lastRippleBeatIdx = -1
+        }
+        while (lastRippleBeatIdx + 1 < beats.size && beats[lastRippleBeatIdx + 1] <= t) {
+            lastRippleBeatIdx++
+            if (beats[lastRippleBeatIdx] >= lastRippleCheckMs) {
+                triggerRipplePulse()
+                break
+            }
+        }
+        lastRippleCheckMs = t
+    }
+
+    private fun triggerRipplePulse() {
+        draggableTextOverlay?.setOpacity(0.7f)
+        draggableImageOverlay?.setOpacity(0.8f)
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            try {
+                draggableTextOverlay?.setOpacity(1f)
+                draggableImageOverlay?.setOpacity(1f)
+            } catch (e: Exception) {
+                // la capa puede haberse ido
+            }
+        }, 90)
+    }
 
     /**
      * Sincroniza el modelo nativo con el proyecto: siembra los clips (V1 = clips
@@ -8245,9 +8308,23 @@ class VideoEditingActivity : AppCompatActivity() {
                             val e = op.endTimeMs ?: (s + 5000L)
                             tl.addClip(op.id.hashCode().toLong() * 10 + 3, 0, 1, s * 1000L, 0L, (e - s) * 1000L)
                         }
+                        is EditOperation.AddBackgroundAudio -> {
+                            val s = op.startTimeMs ?: 0L
+                            val dur = op.originalDurationMs.takeIf { it > 0 } ?: 5000L
+                            val e = op.endTimeMs ?: (s + dur)
+                            // 1.ª pista de audio = Música (verde biselado); las extra = Ambiente (morado ondulado)
+                            val audioKind = if (audioSeedCount == 0) 3 else 6
+                            tl.addClip(
+                                op.id.hashCode().toLong() * 10 + 4,
+                                3 + (audioSeedCount % 2), audioKind,
+                                s * 1000L, 0L, ((e - s).coerceAtLeast(400L)) * 1000L
+                            )
+                            audioSeedCount++
+                        }
                         else -> {}
                     }
                 }
+                audioSeedCount = 0
             }
         }
         tl.setPlayhead(globalMs * 1000L)

@@ -97,6 +97,17 @@ class DraggableTextOverlayView @JvmOverloads constructor(
     private var dragOffsetX = 0f
     private var dragOffsetY = 0f
 
+    // Escalado con UN dedo arrastrando la esquina inferior derecha del marco
+    private var cornerScaling = false
+    private var cornerStartDist = 0f
+    private var cornerStartFontSize = 0
+
+    private fun distToCenter(x: Float, y: Float): Float {
+        val cx = editText.x + editText.width / 2f
+        val cy = editText.y + editText.height / 2f
+        return kotlin.math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy))
+    }
+
     private val guidelinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#CEC0EC")
         style = Paint.Style.STROKE
@@ -398,6 +409,14 @@ class DraggableTextOverlayView @JvmOverloads constructor(
                 val editRight = editText.right.toFloat()
                 val editBottom = editText.bottom.toFloat()
 
+                // Esquina de escala (expander con un dedo)
+                if (kotlin.math.abs(touchX - editRight) < 72f && kotlin.math.abs(touchY - editBottom) < 72f) {
+                    cornerScaling = true
+                    cornerStartDist = distToCenter(touchX, touchY)
+                    cornerStartFontSize = currentFontSize
+                    return true
+                }
+
                 if (touchX in editLeft..editRight && touchY in editTop..editBottom) {
                     return false
                 }
@@ -424,12 +443,26 @@ class DraggableTextOverlayView @JvmOverloads constructor(
 
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                // Esquina de escala (expander con un dedo)
+                if (kotlin.math.abs(event.x - selectionRect.right) < 72f &&
+                    kotlin.math.abs(event.y - selectionRect.bottom) < 72f) {
+                    cornerScaling = true
+                    cornerStartDist = distToCenter(event.x, event.y)
+                    cornerStartFontSize = currentFontSize
+                    return true
+                }
                 isDragging = true
                 dragOffsetX = event.x - editText.x
                 dragOffsetY = event.y - editText.y
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
+                if (cornerScaling) {
+                    val d = distToCenter(event.x, event.y).coerceAtLeast(1f)
+                    val newSize = (cornerStartFontSize * (d / cornerStartDist)).toInt().coerceIn(12, 2000)
+                    if (newSize != currentFontSize) setFontSize(newSize)
+                    return true
+                }
                 if (isDragging) {
                     val videoRect = getVideoRect()
                     val centerX = event.x - dragOffsetX + editText.width / 2f
@@ -470,6 +503,7 @@ class DraggableTextOverlayView @JvmOverloads constructor(
                 }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                cornerScaling = false
                 if (isDragging) {
                     isDragging = false
                     showVerticalGuideline = false

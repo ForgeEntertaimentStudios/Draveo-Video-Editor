@@ -84,6 +84,11 @@ class TimelineProView @JvmOverloads constructor(
     private val imageClipPaint = Paint().apply { color = Color.parseColor("#5A6EA0") }
     private val textClipPaint = Paint().apply { color = Color.parseColor("#A08A3C") }
     private val audioClipPaint = Paint().apply { color = Color.parseColor("#2F7A6B") }
+    // Estilos de audio: Música (verde), Voz (azul), Efectos (amarillo), Ambiente (morado)
+    private val audioMusicPaint = Paint().apply { color = Color.parseColor("#3FA34D") }
+    private val audioVoicePaint = Paint().apply { color = Color.parseColor("#3D7BE0") }
+    private val audioSfxPaint = Paint().apply { color = Color.parseColor("#FFD600") }
+    private val audioAmbientPaint = Paint().apply { color = Color.parseColor("#8B5CF6") }
     private val clipBorder = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#00000066")
         style = Paint.Style.STROKE
@@ -215,37 +220,48 @@ class TimelineProView @JvmOverloads constructor(
             if (right < labelW || left > w) return@forEach
             val l = max(left, labelW)
             val r = min(right, w)
-            val paint = when (c.kind) {
-                1 -> imageClipPaint
-                2 -> textClipPaint
-                3 -> audioClipPaint
-                else -> videoClipPaint
-            }
-            canvas.drawRect(l, top + dp(2f), r, bottom - dp(2f), paint)
-            // Tira de fotogramas (estilo Premiere) en clips de video/imagen:
-            // separadores verticales + cabecera más clara, para que el clip no
-            // se vea como una barra estirada sin contenido.
-            if (c.kind == 0 || c.kind == 1) {
-                canvas.drawRect(l, top + dp(2f), r, top + dp(8f), clipHeaderPaint)
-                var fx = l + dp(14f)
-                while (fx < r - dp(2f)) {
-                    canvas.drawLine(fx, top + dp(9f), fx, bottom - dp(3f), filmSepPaint)
-                    fx += dp(14f)
+            val isAudio = c.kind >= 3
+            if (isAudio) {
+                // Audio con identidad propia por tipo (Música/Voz/Efectos/Ambiente)
+                val clipL = l
+                val clipT = top + dp(2f)
+                val clipR = r
+                val clipB = bottom - dp(2f)
+                val shape = audioShapePath(c, clipL, clipT, clipR, clipB)
+                canvas.drawPath(shape, audioPaintFor(c.kind))
+                if (clipR - clipL > dp(10f)) {
+                    var wx = clipL + dp(4f)
+                    var k = 0
+                    while (wx < clipR - dp(4f)) {
+                        val amp = (0.25f + 0.55f * abs(((k * 37) % 100) / 100f)) * laneHeight(c.trackIndex) * 0.4f
+                        canvas.drawLine(wx, (clipT + clipB) / 2f - amp, wx, (clipT + clipB) / 2f + amp, waveformPaint)
+                        wx += dp(3f); k++
+                    }
                 }
+                canvas.drawPath(shape, if (c.id == selectedClipId) selectedBorder else clipBorder)
+            } else {
+                val paint = when (c.kind) {
+                    1 -> imageClipPaint
+                    2 -> textClipPaint
+                    else -> videoClipPaint
+                }
+                canvas.drawRect(l, top + dp(2f), r, bottom - dp(2f), paint)
+                // Tira de fotogramas (estilo Premiere) en clips de video/imagen:
+                // separadores verticales + cabecera más clara, para que el clip no
+                // se vea como una barra estirada sin contenido.
+                if (c.kind == 0 || c.kind == 1) {
+                    canvas.drawRect(l, top + dp(2f), r, top + dp(8f), clipHeaderPaint)
+                    var fx = l + dp(14f)
+                    while (fx < r - dp(2f)) {
+                        canvas.drawLine(fx, top + dp(9f), fx, bottom - dp(3f), filmSepPaint)
+                        fx += dp(14f)
+                    }
+                }
+                canvas.drawRect(l, top + dp(2f), r, bottom - dp(2f), if (c.id == selectedClipId) selectedBorder else clipBorder)
             }
             // nombre/id pequeño
             if (r - l > dp(24f)) {
                 canvas.drawText(clipLabel(c), l + dp(3f), bottom - dp(4f), clipText)
-            }
-            // "waveform" decorativa en audio
-            if (c.kind == 3 && r - l > dp(10f)) {
-                var wx = l + dp(3f)
-                var k = 0
-                while (wx < r - dp(3f)) {
-                    val amp = (0.25f + 0.55f * abs(((k * 37) % 100) / 100f)) * laneHeight(c.trackIndex) * 0.5f
-                    canvas.drawLine(wx, (top + bottom) / 2f - amp, wx, (top + bottom) / 2f + amp, waveformPaint)
-                    wx += dp(3f); k++
-                }
             }
             // keyframes (diamantes diminutos)
             c.keyframes.forEach { kf ->
@@ -306,8 +322,70 @@ class TimelineProView @JvmOverloads constructor(
     private fun clipLabel(c: NativeClip): String = when (c.kind) {
         1 -> "Imagen"
         2 -> "Texto"
-        3 -> "Audio"
+        3 -> "Música"
+        4 -> "Voz"
+        5 -> "Efecto"
+        6 -> "Ambiente"
         else -> "Video"
+    }
+
+    private fun audioPaintFor(kind: Int): Paint = when (kind) {
+        4 -> audioVoicePaint
+        5 -> audioSfxPaint
+        6 -> audioAmbientPaint
+        else -> audioMusicPaint
+    }
+
+    /**
+     * Silueta del clip de audio según su tipo:
+     * - Música (3): bordes biselados, esquinas diagonales.
+     * - Voz (4): cápsula redondeada.
+     * - Efectos (5): corte angular agresivo.
+     * - Ambiente (6): bordes curvos y ondulados.
+     */
+    private fun audioShapePath(c: NativeClip, l: Float, t: Float, r: Float, b: Float): Path {
+        val p = Path()
+        val h = b - t
+        when (c.kind) {
+            4 -> p.addRoundRect(l, t, r, b, h / 2f, h / 2f, Path.Direction.CW)
+            5 -> {
+                val ch = dp(13f)
+                p.moveTo(l + ch, t)
+                p.lineTo(r, t)
+                p.lineTo(r, b)
+                p.lineTo(l + ch, b)
+                p.close()
+            }
+            6 -> {
+                val mid = (t + b) / 2f
+                val waves = 5
+                val step = (r - l) / waves
+                p.moveTo(l, mid)
+                var x = l
+                var up = true
+                while (x < r) {
+                    val nx = min(r, x + step)
+                    if (up) p.quadTo((x + nx) / 2f, t, nx, mid)
+                    else p.quadTo((x + nx) / 2f, b, nx, mid)
+                    up = !up
+                    x = nx
+                }
+                p.close()
+            }
+            else -> {
+                val ch = dp(7f)
+                p.moveTo(l + ch, t)
+                p.lineTo(r - ch, t)
+                p.lineTo(r, t + ch)
+                p.lineTo(r, b - ch)
+                p.lineTo(r - ch, b)
+                p.lineTo(l + ch, b)
+                p.lineTo(l, b - ch)
+                p.lineTo(l, t + ch)
+                p.close()
+            }
+        }
+        return p
     }
 
     private fun formatTc(us: Long): String {

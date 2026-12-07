@@ -136,9 +136,9 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layout_marginHorizontal="12dp"
+            android:layout_marginHorizontal="4dp"
             android:layout_marginTop="4dp"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="3dp"
             android:background="@drawable/bg_hero_bento_secondary"
             android:elevation="6dp"
             android:clipToOutline="true"
@@ -407,6 +407,18 @@
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         app:tint="@color/colorOnSecondary" />
+
+                    <ImageButton
+                        android:id="@+id/btnAutoRipple"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="10dp"
+                        android:alpha="0.45"
+                        android:background="@android:color/transparent"
+                        android:src="@drawable/ic_ripple_24"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        app:tint="@color/toolTextInactive" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -414,7 +426,7 @@
                 android:id="@+id/timelineContainer"
                 android:layout_width="match_parent"
                 android:layout_height="140dp"
-                android:layout_marginHorizontal="8dp">
+                android:layout_marginHorizontal="2dp">
 
                 <!-- Track header estilo Premiere Pro (V1) -->
                 <TextView
@@ -707,6 +719,30 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="@string/str_text"
+                        android:textSize="11sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:textColor="@color/toolTextInactive"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="60dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center">
+                    <ImageButton
+                        android:id="@+id/btnSticker"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/tool_button_inactive"
+                        android:src="@drawable/ic_sticker_24"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        app:tint="@color/toolTextInactive" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Sticker"
                         android:textSize="11sp"
                         android:fontFamily="sans-serif-medium"
                         android:textColor="@color/toolTextInactive"/>
