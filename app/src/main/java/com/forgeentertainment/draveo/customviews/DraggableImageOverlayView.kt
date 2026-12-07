@@ -63,6 +63,17 @@ class DraggableImageOverlayView @JvmOverloads constructor(
     private var dragOffsetX = 0f
     private var dragOffsetY = 0f
 
+    // Escalado con UN dedo arrastrando una esquina del marco (asas funcionales)
+    private var cornerScaling = false
+    private var cornerStartDist = 0f
+    private var cornerStartWidth = 0f
+
+    private fun distToCenter(x: Float, y: Float): Float {
+        val cx = imageView.x + imageView.width / 2f
+        val cy = imageView.y + imageView.height / 2f
+        return kotlin.math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy))
+    }
+
     // ── Chroma Key Picker State ──
     var isColorPickingMode = false
     var onColorPicked: ((colorHex: String) -> Unit)? = null
@@ -443,6 +454,16 @@ class DraggableImageOverlayView @JvmOverloads constructor(
                 val imgRight = imageView.right.toFloat()
                 val imgBottom = imageView.bottom.toFloat()
 
+                // Esquinas de escala: un dedo sobre una esquina expande/encoge
+                val nearCornerX = kotlin.math.abs(touchX - imgLeft) < 72f || kotlin.math.abs(touchX - imgRight) < 72f
+                val nearCornerY = kotlin.math.abs(touchY - imgTop) < 72f || kotlin.math.abs(touchY - imgBottom) < 72f
+                if (nearCornerX && nearCornerY) {
+                    cornerScaling = true
+                    cornerStartDist = distToCenter(touchX, touchY).coerceAtLeast(1f)
+                    cornerStartWidth = relativeWidth
+                    return true
+                }
+
                 // Check if touch is inside the image bounds
                 if (touchX in imgLeft..imgRight && touchY in imgTop..imgBottom) {
                     if (isColorPickingMode) {
@@ -475,6 +496,15 @@ class DraggableImageOverlayView @JvmOverloads constructor(
                     pickColorAt(event.x, event.y)
                     return true
                 }
+                // Esquinas de escala: un dedo expande/encoge
+                val nearCornerX = kotlin.math.abs(event.x - imageView.left) < 72f || kotlin.math.abs(event.x - imageView.right) < 72f
+                val nearCornerY = kotlin.math.abs(event.y - imageView.top) < 72f || kotlin.math.abs(event.y - imageView.bottom) < 72f
+                if (nearCornerX && nearCornerY) {
+                    cornerScaling = true
+                    cornerStartDist = distToCenter(event.x, event.y).coerceAtLeast(1f)
+                    cornerStartWidth = relativeWidth
+                    return true
+                }
                 isDragging = true
                 if (isMaskEditingMode) {
                     dragOffsetX = event.x
@@ -486,6 +516,14 @@ class DraggableImageOverlayView @JvmOverloads constructor(
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
+                if (cornerScaling) {
+                    val d = distToCenter(event.x, event.y).coerceAtLeast(1f)
+                    relativeWidth = (cornerStartWidth * (d / cornerStartDist)).coerceIn(0.05f, 5.0f)
+                    val videoRatio = if (videoHeight > 0) videoWidth.toFloat() / videoHeight else 1.0f
+                    relativeHeight = relativeWidth * videoRatio / imageAspectRatio
+                    updateImageViewSizeAndPosition()
+                    return true
+                }
                 if (isDragging) {
                     if (isMaskEditingMode) {
                         val dx = event.x - dragOffsetX
@@ -541,6 +579,7 @@ class DraggableImageOverlayView @JvmOverloads constructor(
                 }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                cornerScaling = false
                 if (isDragging) {
                     isDragging = false
                     showVerticalGuideline = false
