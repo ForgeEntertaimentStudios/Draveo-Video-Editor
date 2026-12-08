@@ -1892,6 +1892,7 @@ class VideoEditingActivity : AppCompatActivity() {
             mediaOverlayAction()
         }
         setupAutoRippleButton()
+        setupTimelineToolsBar()
 
         findViewById<ImageButton>(R.id.btnAudio).setBounceClickListener {
             setActiveToolButton(R.id.btnAudio)
@@ -8207,6 +8208,21 @@ class VideoEditingActivity : AppCompatActivity() {
     private var nativeSeedHash = 0L
     private var audioSeedCount = 0
 
+    /** Selección actual en la timeline nativa (para la barra contextual). */
+    private var timelineSelectedClip: com.forgeentertainment.draveo.timeline.NativeClip? = null
+
+    private val timelineProListener = object : com.forgeentertainment.draveo.timeline.TimelineProView.Listener {
+        override fun onClipSelected(clip: com.forgeentertainment.draveo.timeline.NativeClip?) {
+            timelineSelectedClip = clip
+            findViewById<View>(R.id.timelineToolsBar)?.visibility = if (clip != null) View.VISIBLE else View.GONE
+            updateTimelineToolChips()
+        }
+
+        override fun onSeekRequested(ms: Long) {
+            seekToGlobalPosition(ms, force = true)
+        }
+    }
+
     // ── Ondulación automática (pulso visual en los beats de la música) ──────────
     private var autoRippleEnabled = false
     private var lastRippleBeatIdx = -1
@@ -8227,6 +8243,257 @@ class VideoEditingActivity : AppCompatActivity() {
             lastRippleCheckMs = 0L
         }
     }
+
+    // ══ Barra contextual de herramientas de timeline ══════════════════════════
+
+    /** Destino real de un clip de la timeline nativa dentro del proyecto. */
+    private sealed class NativeClipTarget {
+        data class Sequence(val index: Int) : NativeClipTarget()
+        data class Overlay(val op: EditOperation, val isText: Boolean) : NativeClipTarget()
+        data class Audio(val op: EditOperation.AddBackgroundAudio) : NativeClipTarget()
+    }
+
+    private fun resolveNativeClipTarget(clip: com.forgeentertainment.draveo.timeline.NativeClip): NativeClipTarget? {
+        val project = viewModel.project.value ?: return null
+        for (op in project.operations) {
+            when (op) {
+                is EditOperation.AddText ->
+                    if (op.id.hashCode().toLong() * 10 + 2 == clip.id) return NativeClipTarget.Overlay(op, true)
+                is EditOperation.AddImageOverlay ->
+                    if (op.id.hashCode().toLong() * 10 + 3 == clip.id) return NativeClipTarget.Overlay(op, false)
+                is EditOperation.AddBackgroundAudio ->
+                    if (op.id.hashCode().toLong() * 10 + 4 == clip.id) return NativeClipTarget.Audio(op)
+                else -> {}
+            }
+        }
+        val items = getSequenceItems()
+        for ((i, item) in items.withIndex()) {
+            if (item.hashCode().toLong() * 10 + 1 == clip.id) return NativeClipTarget.Sequence(i)
+        }
+        return null
+    }
+
+    private fun setupTimelineToolsBar() {
+        findViewById<TextView>(R.id.toolSelect)?.setBounceClickListener {
+            timelineProView?.razorMode = false
+            timelineProView?.clearSelection()
+        }
+        findViewById<TextView>(R.id.toolRazor)?.setBounceClickListener {
+            val v = timelineProView ?: return@setBounceClickListener
+            v.razorMode = !v.razorMode
+            updateTimelineToolChips()
+            Toast.makeText(
+                this,
+                if (v.razorMode) "Cuchilla: toca un clip para cortarlo" else "Cuchilla desactivada",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+        findViewById<TextView>(R.id.toolSplit)?.setBounceClickListener { splitSelectedNativeClipAtPlayhead() }
+        findViewById<TextView>(R.id.toolDelete)?.setBounceClickListener { deleteSelectedNativeClipWithRipple() }
+        findViewById<TextView>(R.id.toolVolume)?.setBounceClickListener { openVolumeForSelectedNativeClip() }
+        findViewById<TextView>(R.id.toolSpeed)?.setBounceClickListener { openSpeedForSelectedNativeClip() }
+        findViewById<TextView>(R.id.toolEffects)?.setBounceClickListener { openEffectsForSelectedNativeClip() }
+        findViewById<TextView>(R.id.toolAdjust)?.setBounceClickListener { openAdjustForSelectedNativeClip() }
+        findViewById<TextView>(R.id.toolMore)?.setBounceClickListener { showTimelineMoreToolsMenu() }
+    }
+
+    private fun updateTimelineToolChips() {
+        val v = timelineProView ?: return
+        val razor = findViewById<TextView>(R.id.toolRazor) ?: return
+        if (v.razorMode) {
+            razor.setBackgroundResource(R.drawable.bg_timeline_tool_active)
+            razor.setTextColor(getColor(R.color.colorPrimary))
+        } else {
+            razor.setBackgroundResource(R.drawable.bg_timeline_tool)
+            razor.setTextColor(0xFFC9CFD8.toInt())
+        }
+    }
+
+    private fun splitSelectedNativeClipAtPlayhead() {
+        val tl = nativeTimeline ?: return
+        if (!tl.available) return
+        val clip = timelineProView?.getSelectedClip()
+        if (clip == null) {
+            Toast.makeText(this, "Selecciona un clip primero", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val ph = tl.snapshot.value.playheadUs
+        val lenUs = clip.outUs - clip.inUs
+        if (ph <= clip.startUs + 20_000L || ph >= clip.startUs + lenUs - 20_000L || !tl.cut(clip.trackIndex, ph)) {
+            Toast.makeText(this, "Sitúa el cabezal dentro del clip para dividir", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun deleteSelectedNativeClipWithRipple() {
+        val clip = timelineProView?.getSelectedClip() ?: return
+        when (val target = resolveNativeClipTarget(clip)) {
+            is NativeClipTarget.Sequence -> {
+                val items = getSequenceItems()
+                val item = items.getOrNull(target.index) ?: return
+                val startMs = items.take(target.index).sumOf { it.trimmedDurationMs }
+                val durMs = item.trimmedDurationMs
+                selectedVideoIndex = target.index
+                deleteSelectedVideo() // flujo real; la secuencia lineal cierra el hueco sola
+                if (autoRippleEnabled) applyProjectRipple(startMs, durMs)
+            }
+            is NativeClipTarget.Overlay -> {
+                val op = target.op
+                val s = when (op) {
+                    is EditOperation.AddText -> op.startTimeMs ?: 0L
+                    is EditOperation.AddImageOverlay -> op.startTimeMs ?: 0L
+                    else -> 0L
+                }
+                val e = when (op) {
+                    is EditOperation.AddText -> op.endTimeMs ?: (s + 5000L)
+                    is EditOperation.AddImageOverlay -> op.endTimeMs ?: (s + 5000L)
+                    else -> s + 5000L
+                }
+                MaterialAlertDialogBuilder(this)
+                    .setTitle("Eliminar clip")
+                    .setMessage("¿Eliminar este elemento de la timeline?")
+                    .setPositiveButton("Eliminar") { _, _ ->
+                        viewModel.removeOperation(op.id)
+                        timelineProView?.clearSelection()
+                        if (autoRippleEnabled) applyProjectRipple(s, e - s)
+                    }
+                    .setNegativeButton("Cancelar", null)
+                    .show()
+            }
+            is NativeClipTarget.Audio -> {
+                val op = target.op
+                val s = op.startTimeMs ?: 0L
+                val dur = (op.endTimeMs ?: (s + (op.originalDurationMs.takeIf { it > 0 } ?: 5000L))) - s
+                MaterialAlertDialogBuilder(this)
+                    .setTitle("Eliminar audio")
+                    .setMessage("¿Eliminar esta pista de audio de la timeline?")
+                    .setPositiveButton("Eliminar") { _, _ ->
+                        viewModel.deleteOperation(op.id)
+                        timelineProView?.clearSelection()
+                        if (autoRippleEnabled) applyProjectRipple(s, dur)
+                    }
+                    .setNegativeButton("Cancelar", null)
+                    .show()
+            }
+            null -> Toast.makeText(this, "Clip sin vincular al proyecto", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /**
+     * Ondulación real a nivel de proyecto: desplaza a la izquierda los overlays
+     * y audios posteriores al hueco eliminado.
+     */
+    private fun applyProjectRipple(fromMs: Long, removedDurMs: Long) {
+        if (removedDurMs <= 0L) return
+        val project = viewModel.project.value ?: return
+        for (op in project.operations) {
+            val s = when (op) {
+                is EditOperation.AddText -> op.startTimeMs
+                is EditOperation.AddImageOverlay -> op.startTimeMs
+                is EditOperation.AddBackgroundAudio -> op.startTimeMs
+                else -> null
+            } ?: continue
+            if (s < fromMs - 1L) continue
+            val e = when (op) {
+                is EditOperation.AddText -> op.endTimeMs
+                is EditOperation.AddImageOverlay -> op.endTimeMs
+                is EditOperation.AddBackgroundAudio -> op.endTimeMs
+                else -> null
+            }
+            val ns = (s - removedDurMs).coerceAtLeast(0L)
+            val ne = e?.let { (it - removedDurMs).coerceAtLeast(ns) }
+            val shifted = when (op) {
+                is EditOperation.AddText -> op.copy(startTimeMs = ns, endTimeMs = ne)
+                is EditOperation.AddImageOverlay -> op.copy(startTimeMs = ns, endTimeMs = ne)
+                is EditOperation.AddBackgroundAudio -> op.copy(startTimeMs = ns, endTimeMs = ne)
+                else -> null
+            } ?: continue
+            viewModel.updateOperation(shifted)
+        }
+    }
+
+    private fun openVolumeForSelectedNativeClip() {
+        val clip = timelineProView?.getSelectedClip() ?: return
+        when (val target = resolveNativeClipTarget(clip)) {
+            is NativeClipTarget.Audio -> {
+                timelineProView?.clearSelection()
+                viewModel.selectOperation(target.op.id)
+                enterAudioEditingMode(target.op)
+            }
+            else -> Toast.makeText(this, "Selecciona un clip de audio", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun openSpeedForSelectedNativeClip() {
+        val clip = timelineProView?.getSelectedClip() ?: return
+        when (val target = resolveNativeClipTarget(clip)) {
+            is NativeClipTarget.Sequence -> {
+                val items = getSequenceItems()
+                val item = items.getOrNull(target.index) ?: return
+                timelineProView?.clearSelection()
+                showSpeedEditingToolbar(target.index, item)
+            }
+            else -> Toast.makeText(this, "La velocidad aplica a clips de vídeo", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun openEffectsForSelectedNativeClip() {
+        val clip = timelineProView?.getSelectedClip() ?: return
+        when (val target = resolveNativeClipTarget(clip)) {
+            is NativeClipTarget.Overlay -> {
+                timelineProView?.clearSelection()
+                viewModel.selectOperation(target.op.id)
+                enterKeyframeEditingMode(target.isText)
+            }
+            else -> Toast.makeText(this, "Selecciona un clip de texto o imagen", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun openAdjustForSelectedNativeClip() {
+        val clip = timelineProView?.getSelectedClip() ?: return
+        when (val target = resolveNativeClipTarget(clip)) {
+            is NativeClipTarget.Sequence -> {
+                val items = getSequenceItems()
+                val item = items.getOrNull(target.index) ?: return
+                timelineProView?.clearSelection()
+                showVideoSegmentTrimDialog(target.index, item)
+            }
+            else -> Toast.makeText(this, "Los ajustes aplican al clip de vídeo", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showTimelineMoreToolsMenu() {
+        val anchor = findViewById<View>(R.id.toolMore) ?: return
+        val pm = android.widget.PopupMenu(this, anchor)
+        pm.menu.add("Marcador aquí")
+        pm.menu.add("Ajustar zoom a la secuencia")
+        pm.menu.add(if (autoRippleEnabled) "Ondulación automática ✓" else "Ondulación automática")
+        pm.setOnMenuItemClickListener { mi ->
+            when (mi.title.toString()) {
+                "Marcador aquí" -> addTimelineMarkerAtPlayhead()
+                "Ajustar zoom a la secuencia" -> fitTimelineZoom()
+                else -> findViewById<ImageButton>(R.id.btnAutoRipple)?.performClick()
+            }
+            true
+        }
+        pm.show()
+    }
+
+    private fun addTimelineMarkerAtPlayhead() {
+        val tl = nativeTimeline ?: return
+        if (!tl.available) return
+        val ph = tl.snapshot.value.playheadUs
+        tl.addMarker(ph, 0)
+        Toast.makeText(this, "Marcador añadido", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun fitTimelineZoom() {
+        val tl = nativeTimeline ?: return
+        if (!tl.available) return
+        val durUs = tl.snapshot.value.clips.maxOfOrNull { it.startUs + (it.outUs - it.inUs) } ?: 1L
+        timelineProView?.fitZoom(durUs)
+    }
+
+    // ══ fin barra contextual de timeline ══════════════════════════════════════
 
     private fun checkAutoRipple(globalMs: Long) {
         val audioOp = viewModel.project.value?.operations?.filterIsInstance<EditOperation.AddBackgroundAudio>()?.firstOrNull() ?: return
@@ -8274,8 +8541,10 @@ class VideoEditingActivity : AppCompatActivity() {
             timelineProView = view
             if (view != null && tl.available) {
                 view.bind(tl)
+                view.listener = timelineProListener
                 timelineHorizontalScroll?.visibility = View.GONE
                 findViewById<View>(R.id.timeRulerView)?.visibility = View.GONE
+                findViewById<View>(R.id.tvTrackHeaderV1)?.visibility = View.GONE
             }
         }
         val tl = nativeTimeline ?: return

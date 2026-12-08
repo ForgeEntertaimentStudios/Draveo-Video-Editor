@@ -425,7 +425,7 @@
             <FrameLayout
                 android:id="@+id/timelineContainer"
                 android:layout_width="match_parent"
-                android:layout_height="140dp"
+                android:layout_height="218dp"
                 android:layout_marginHorizontal="2dp">
 
                 <!-- Track header estilo Premiere Pro (V1) -->
@@ -596,6 +596,151 @@
                 android:layout_marginTop="12dp"
                 android:layout_marginBottom="4dp" />
         </LinearLayout>
+
+        <!-- Barra contextual de herramientas de timeline (visible al seleccionar un clip) -->
+        <HorizontalScrollView
+            android:id="@+id/timelineToolsBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:scrollbars="none"
+            android:visibility="gone"
+            android:background="#101215">
+
+            <LinearLayout
+                android:id="@+id/timelineToolsRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="4dp">
+
+                <TextView
+                    android:id="@+id/toolSelect"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="12dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_timeline_tool"
+                    android:text="SELECCIONAR"
+                    android:textColor="#C9CFD8"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.06"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/toolRazor"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="12dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_timeline_tool"
+                    android:text="CORTAR"
+                    android:textColor="#C9CFD8"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.06"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/toolSplit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="12dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_timeline_tool"
+                    android:text="DIVIDIR"
+                    android:textColor="#C9CFD8"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.06"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/toolDelete"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="12dp"
+                    android:background="@drawable/bg_timeline_tool"
+                    android:text="ELIMINAR"
+                    android:textColor="#FF6B6B"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.06"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/toolVolume"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="12dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_timeline_tool"
+                    android:text="VOLUMEN"
+                    android:textColor="#C9CFD8"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.06"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/toolSpeed"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="12dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_timeline_tool"
+                    android:text="VELOCIDAD"
+                    android:textColor="#C9CFD8"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.06"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/toolEffects"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="12dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_timeline_tool"
+                    android:text="EFECTOS"
+                    android:textColor="#C9CFD8"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.06"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/toolAdjust"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="12dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_timeline_tool"
+                    android:text="AJUSTES"
+                    android:textColor="#C9CFD8"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.06"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/toolMore"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="12dp"
+                    android:background="@drawable/bg_timeline_tool"
+                    android:text="MÁS ▾"
+                    android:textColor="#C9CFD8"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.06"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+        </HorizontalScrollView>
 
         <!-- Text Editing Toolbar (inline mode, hidden by default) -->
         <include
