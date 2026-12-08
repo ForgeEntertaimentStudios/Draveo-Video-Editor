@@ -8210,6 +8210,7 @@ class VideoEditingActivity : AppCompatActivity() {
 
     /** Selección actual en la timeline nativa (para la barra contextual). */
     private var timelineSelectedClip: com.forgeentertainment.draveo.timeline.NativeClip? = null
+    private var razorRippleHintShown = false
 
     private val timelineProListener = object : com.forgeentertainment.draveo.timeline.TimelineProView.Listener {
         override fun onClipSelected(clip: com.forgeentertainment.draveo.timeline.NativeClip?) {
@@ -8270,6 +8271,34 @@ class VideoEditingActivity : AppCompatActivity() {
         for ((i, item) in items.withIndex()) {
             if (item.hashCode().toLong() * 10 + 1 == clip.id) return NativeClipTarget.Sequence(i)
         }
+        // Piezas creadas al cortar en la timeline (id nuevo): resolver por tiempo
+        val clipS = clip.startUs / 1000L
+        val clipE = (clip.startUs + (clip.outUs - clip.inUs)) / 1000L
+        if (clipE > clipS) {
+            for (op in project.operations) {
+                when (op) {
+                    is EditOperation.AddText -> {
+                        if (clip.trackIndex != 2) continue
+                        val s = op.startTimeMs ?: 0L
+                        val e = op.endTimeMs ?: (s + 5000L)
+                        if (clipS >= s - 1L && clipE <= e + 1L) return NativeClipTarget.Overlay(op, true)
+                    }
+                    is EditOperation.AddImageOverlay -> {
+                        if (clip.trackIndex != 0) continue
+                        val s = op.startTimeMs ?: 0L
+                        val e = op.endTimeMs ?: (s + 5000L)
+                        if (clipS >= s - 1L && clipE <= e + 1L) return NativeClipTarget.Overlay(op, false)
+                    }
+                    is EditOperation.AddBackgroundAudio -> {
+                        if (clip.trackIndex < 3) continue
+                        val s = op.startTimeMs ?: 0L
+                        val e = op.endTimeMs ?: (s + (op.originalDurationMs.takeIf { it > 0 } ?: 5000L))
+                        if (clipS >= s - 1L && clipE <= e + 1L) return NativeClipTarget.Audio(op)
+                    }
+                    else -> {}
+                }
+            }
+        }
         return null
     }
 
@@ -8287,6 +8316,14 @@ class VideoEditingActivity : AppCompatActivity() {
                 if (v.razorMode) "Cuchilla: toca un clip para cortarlo" else "Cuchilla desactivada",
                 Toast.LENGTH_SHORT
             ).show()
+            if (v.razorMode && autoRippleEnabled && !razorRippleHintShown) {
+                razorRippleHintShown = true
+                Toast.makeText(
+                    this,
+                    "Tras cortar, selecciona una pieza y usa ELIMINAR: el hueco se cerrará solo",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
         }
         findViewById<TextView>(R.id.toolSplit)?.setBounceClickListener { splitSelectedNativeClipAtPlayhead() }
         findViewById<TextView>(R.id.toolDelete)?.setBounceClickListener { deleteSelectedNativeClipWithRipple() }
@@ -8309,6 +8346,49 @@ class VideoEditingActivity : AppCompatActivity() {
         }
     }
 
+    /** Trozo de segmento V1 (tras cortar) mapeado a su elemento real. */
+    private data class SequencePiece(
+        val index: Int,
+        val item: EditOperation.MergeItem,
+        val srcStartMs: Long,
+        val srcEndMs: Long,
+        val tlStartMs: Long,
+        val tlEndMs: Long
+    )
+
+    private fun resolveSequencePiece(clip: com.forgeentertainment.draveo.timeline.NativeClip): SequencePiece? {
+        val items = getSequenceItems()
+        val pieceStartMs = clip.startUs / 1000L
+        val pieceEndMs = (clip.startUs + (clip.outUs - clip.inUs)) / 1000L
+        if (pieceEndMs <= pieceStartMs) return null
+        var accMs = 0L
+        for ((i, item) in items.withIndex()) {
+            val segEnd = accMs + item.trimmedDurationMs
+            if (pieceStartMs >= accMs - 1L && pieceStartMs < segEnd - 1L) {
+                val relStart = (pieceStartMs - accMs).coerceAtLeast(0L)
+                val relEnd = ((if (pieceEndMs < segEnd) pieceEndMs else segEnd) - accMs).coerceAtLeast(0L)
+                val srcStart = (item.trimStartMs + relStart * item.speed).toLong()
+                    .coerceIn(item.trimStartMs, item.trimEndMs)
+                val srcEnd = (item.trimStartMs + relEnd * item.speed).toLong()
+                    .coerceIn(item.trimStartMs, item.trimEndMs)
+                if (srcEnd > srcStart) {
+                    return SequencePiece(
+                        i, item, srcStart, srcEnd,
+                        if (pieceStartMs > accMs) pieceStartMs else accMs,
+                        if (pieceEndMs < segEnd) pieceEndMs else segEnd
+                    )
+                }
+            }
+            accMs = segEnd
+        }
+        return null
+    }
+
+    private fun mergeOpItems(): List<EditOperation.MergeItem> {
+        return viewModel.project.value?.operations
+            ?.filterIsInstance<EditOperation.Merge>()?.firstOrNull()?.items ?: emptyList()
+    }
+
     private fun splitSelectedNativeClipAtPlayhead() {
         val tl = nativeTimeline ?: return
         if (!tl.available) return
@@ -8317,15 +8397,52 @@ class VideoEditingActivity : AppCompatActivity() {
             Toast.makeText(this, "Selecciona un clip primero", Toast.LENGTH_SHORT).show()
             return
         }
-        val ph = tl.snapshot.value.playheadUs
-        val lenUs = clip.outUs - clip.inUs
-        if (ph <= clip.startUs + 20_000L || ph >= clip.startUs + lenUs - 20_000L || !tl.cut(clip.trackIndex, ph)) {
-            Toast.makeText(this, "Sitúa el cabezal dentro del clip para dividir", Toast.LENGTH_SHORT).show()
+        val phUs = tl.snapshot.value.playheadUs
+        if (clip.kind == 0 && clip.trackIndex == 1) {
+            // División REAL del segmento de secuencia en el modelo del proyecto
+            val piece = resolveSequencePiece(clip) ?: run {
+                Toast.makeText(this, "Clip sin vincular al proyecto", Toast.LENGTH_SHORT).show()
+                return
+            }
+            val item = piece.item
+            val splitSrc = (item.trimStartMs +
+                ((phUs / 1000L - piece.tlStartMs).coerceAtLeast(0L)) * item.speed).toLong()
+            if (splitSrc <= item.trimStartMs + 40L || splitSrc >= item.trimEndMs - 40L) {
+                Toast.makeText(this, "Sitúa el cabezal dentro del clip para dividir", Toast.LENGTH_SHORT).show()
+                return
+            }
+            val a = item.copy(trimEndMs = splitSrc)
+            val b = item.copy(trimStartMs = splitSrc)
+            val mergeItems = mergeOpItems()
+            if (piece.index == 0) {
+                viewModel.updateMainVideoTrim(a.trimStartMs, a.trimEndMs)
+                viewModel.updateSequenceOrder(listOf(b) + mergeItems)
+            } else {
+                val newMerge = mergeItems.toMutableList()
+                val mi = piece.index - 1
+                if (mi !in newMerge.indices) return
+                newMerge[mi] = a
+                newMerge.add(piece.index, b)
+                viewModel.updateSequenceOrder(newMerge)
+            }
+            Toast.makeText(this, "Clip dividido", Toast.LENGTH_SHORT).show()
+        } else {
+            // overlays y audio: corte en el espejo de timeline
+            val lenUs = clip.outUs - clip.inUs
+            if (phUs <= clip.startUs + 20_000L || phUs >= clip.startUs + lenUs - 20_000L ||
+                !tl.cut(clip.trackIndex, phUs)
+            ) {
+                Toast.makeText(this, "Sitúa el cabezal dentro del clip para dividir", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
     private fun deleteSelectedNativeClipWithRipple() {
         val clip = timelineProView?.getSelectedClip() ?: return
+        if (clip.kind == 0 && clip.trackIndex == 1) {
+            deleteSequencePieceWithRipple(clip)
+            return
+        }
         when (val target = resolveNativeClipTarget(clip)) {
             is NativeClipTarget.Sequence -> {
                 val items = getSequenceItems()
@@ -8336,56 +8453,187 @@ class VideoEditingActivity : AppCompatActivity() {
                 deleteSelectedVideo() // flujo real; la secuencia lineal cierra el hueco sola
                 if (autoRippleEnabled) applyProjectRipple(startMs, durMs)
             }
-            is NativeClipTarget.Overlay -> {
-                val op = target.op
-                val s = when (op) {
-                    is EditOperation.AddText -> op.startTimeMs ?: 0L
-                    is EditOperation.AddImageOverlay -> op.startTimeMs ?: 0L
-                    else -> 0L
-                }
-                val e = when (op) {
-                    is EditOperation.AddText -> op.endTimeMs ?: (s + 5000L)
-                    is EditOperation.AddImageOverlay -> op.endTimeMs ?: (s + 5000L)
-                    else -> s + 5000L
-                }
-                MaterialAlertDialogBuilder(this)
-                    .setTitle("Eliminar clip")
-                    .setMessage("¿Eliminar este elemento de la timeline?")
-                    .setPositiveButton("Eliminar") { _, _ ->
-                        viewModel.removeOperation(op.id)
-                        timelineProView?.clearSelection()
-                        if (autoRippleEnabled) applyProjectRipple(s, e - s)
-                    }
-                    .setNegativeButton("Cancelar", null)
-                    .show()
-            }
-            is NativeClipTarget.Audio -> {
-                val op = target.op
-                val s = op.startTimeMs ?: 0L
-                val dur = (op.endTimeMs ?: (s + (op.originalDurationMs.takeIf { it > 0 } ?: 5000L))) - s
-                MaterialAlertDialogBuilder(this)
-                    .setTitle("Eliminar audio")
-                    .setMessage("¿Eliminar esta pista de audio de la timeline?")
-                    .setPositiveButton("Eliminar") { _, _ ->
-                        viewModel.deleteOperation(op.id)
-                        timelineProView?.clearSelection()
-                        if (autoRippleEnabled) applyProjectRipple(s, dur)
-                    }
-                    .setNegativeButton("Cancelar", null)
-                    .show()
-            }
+            is NativeClipTarget.Overlay -> deleteOverlayPiece(target.op, clip)
+            is NativeClipTarget.Audio -> deleteAudioPiece(target.op, clip)
             null -> Toast.makeText(this, "Clip sin vincular al proyecto", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    /**
+     * Eliminación REAL de una pieza de la secuencia V1 (tras usar la cuchilla):
+     * recorta el borde del segmento o lo divide en dos, y con ondulación activa
+     * el hueco se cierra solo (la secuencia es lineal).
+     */
+    private fun deleteSequencePieceWithRipple(clip: com.forgeentertainment.draveo.timeline.NativeClip) {
+        val piece = resolveSequencePiece(clip) ?: run {
+            Toast.makeText(this, "Clip sin vincular al proyecto", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val item = piece.item
+        val tol = 40L
+        val fromLeft = piece.srcStartMs <= item.trimStartMs + tol
+        val fromRight = piece.srcEndMs >= item.trimEndMs - tol
+        val mergeItems = mergeOpItems()
+        when {
+            fromLeft && fromRight -> {
+                // la pieza cubre el segmento completo: borrado real existente
+                selectedVideoIndex = piece.index
+                deleteSelectedVideo()
+            }
+            fromLeft -> {
+                if (piece.index == 0) {
+                    viewModel.updateMainVideoTrim(piece.srcEndMs, item.trimEndMs)
+                } else {
+                    val mi = piece.index - 1
+                    if (mi !in mergeItems.indices) return
+                    val newMerge = mergeItems.toMutableList()
+                    newMerge[mi] = newMerge[mi].copy(trimStartMs = piece.srcEndMs)
+                    viewModel.updateSequenceOrder(newMerge)
+                }
+            }
+            fromRight -> {
+                if (piece.index == 0) {
+                    viewModel.updateMainVideoTrim(item.trimStartMs, piece.srcStartMs)
+                } else {
+                    val mi = piece.index - 1
+                    if (mi !in mergeItems.indices) return
+                    val newMerge = mergeItems.toMutableList()
+                    newMerge[mi] = newMerge[mi].copy(trimEndMs = piece.srcStartMs)
+                    viewModel.updateSequenceOrder(newMerge)
+                }
+            }
+            else -> {
+                // pieza intermedia: el segmento real se divide en A + B y se quita la pieza
+                val a = item.copy(trimEndMs = piece.srcStartMs)
+                val b = item.copy(trimStartMs = piece.srcEndMs)
+                if (piece.index == 0) {
+                    viewModel.updateMainVideoTrim(a.trimStartMs, a.trimEndMs)
+                    viewModel.updateSequenceOrder(listOf(b) + mergeItems)
+                } else {
+                    val mi = piece.index - 1
+                    if (mi !in mergeItems.indices) return
+                    val newMerge = mergeItems.toMutableList()
+                    newMerge[mi] = a
+                    newMerge.add(piece.index, b)
+                    viewModel.updateSequenceOrder(newMerge)
+                }
+            }
+        }
+        timelineProView?.clearSelection()
+        if (autoRippleEnabled) {
+            applyProjectRipple(piece.tlStartMs, piece.tlEndMs - piece.tlStartMs)
+            Toast.makeText(this, "Ondulación: hueco cerrado", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Elimina un overlay completo o solo la pieza seleccionada tras cortarlo. */
+    private fun deleteOverlayPiece(op: EditOperation, clip: com.forgeentertainment.draveo.timeline.NativeClip) {
+        val s = when (op) {
+            is EditOperation.AddText -> op.startTimeMs ?: 0L
+            is EditOperation.AddImageOverlay -> op.startTimeMs ?: 0L
+            else -> return
+        }
+        val e = when (op) {
+            is EditOperation.AddText -> op.endTimeMs ?: (s + 5000L)
+            is EditOperation.AddImageOverlay -> op.endTimeMs ?: (s + 5000L)
+            else -> return
+        }
+        val clipS = clip.startUs / 1000L
+        val clipE = (clip.startUs + (clip.outUs - clip.inUs)) / 1000L
+        val tol = 40L
+        val whole = clipS <= s + tol && clipE >= e - tol
+        val fromLeft = clipS <= s + tol
+        val fromRight = clipE >= e - tol
+        if (!whole && !fromLeft && !fromRight) {
+            Toast.makeText(this, "Selecciona la pieza junto a un borde del clip", Toast.LENGTH_SHORT).show()
+            return
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Eliminar clip")
+            .setMessage(if (whole) "¿Eliminar este elemento de la timeline?" else "¿Eliminar esta pieza del clip?")
+            .setPositiveButton("Eliminar") { _, _ ->
+                if (whole) {
+                    viewModel.removeOperation(op.id)
+                    if (autoRippleEnabled) applyProjectRipple(s, e - s)
+                } else {
+                    val shifted = when (op) {
+                        is EditOperation.AddText ->
+                            if (fromLeft) op.copy(startTimeMs = s, endTimeMs = e - (clipE - s))
+                            else op.copy(startTimeMs = s, endTimeMs = clipS)
+                        is EditOperation.AddImageOverlay ->
+                            if (fromLeft) op.copy(startTimeMs = s, endTimeMs = e - (clipE - s))
+                            else op.copy(startTimeMs = s, endTimeMs = clipS)
+                        else -> null
+                    }
+                    if (shifted != null) {
+                        viewModel.updateOperation(shifted)
+                        if (autoRippleEnabled) {
+                            if (fromLeft) applyProjectRipple(s, clipE - s, excludeId = op.id)
+                            else applyProjectRipple(clipS, e - clipS, excludeId = op.id)
+                        }
+                    }
+                }
+                timelineProView?.clearSelection()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    /** Elimina un audio completo o solo la pieza seleccionada tras cortarlo. */
+    private fun deleteAudioPiece(op: EditOperation.AddBackgroundAudio, clip: com.forgeentertainment.draveo.timeline.NativeClip) {
+        val s = op.startTimeMs ?: 0L
+        val e = op.endTimeMs ?: (s + (op.originalDurationMs.takeIf { it > 0 } ?: 5000L))
+        val clipS = clip.startUs / 1000L
+        val clipE = (clip.startUs + (clip.outUs - clip.inUs)) / 1000L
+        val tol = 40L
+        val whole = clipS <= s + tol && clipE >= e - tol
+        val fromLeft = clipS <= s + tol
+        val fromRight = clipE >= e - tol
+        if (!whole && !fromLeft && !fromRight) {
+            Toast.makeText(this, "Selecciona la pieza junto a un borde del clip", Toast.LENGTH_SHORT).show()
+            return
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Eliminar audio")
+            .setMessage(if (whole) "¿Eliminar esta pista de audio de la timeline?" else "¿Eliminar esta pieza del audio?")
+            .setPositiveButton("Eliminar") { _, _ ->
+                if (whole) {
+                    viewModel.deleteOperation(op.id)
+                    if (autoRippleEnabled) applyProjectRipple(s, e - s)
+                } else {
+                    val newS: Long
+                    val newE: Long
+                    val rFrom: Long
+                    val rDur: Long
+                    if (fromLeft) {
+                        rDur = clipE - s
+                        newS = s
+                        newE = e - rDur
+                        rFrom = s
+                    } else {
+                        rDur = e - clipS
+                        newS = s
+                        newE = clipS
+                        rFrom = clipS
+                    }
+                    viewModel.updateOperation(op.copy(startTimeMs = newS, endTimeMs = newE))
+                    if (autoRippleEnabled) applyProjectRipple(rFrom, rDur, excludeId = op.id)
+                }
+                timelineProView?.clearSelection()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 
     /**
      * Ondulación real a nivel de proyecto: desplaza a la izquierda los overlays
      * y audios posteriores al hueco eliminado.
      */
-    private fun applyProjectRipple(fromMs: Long, removedDurMs: Long) {
+    private fun applyProjectRipple(fromMs: Long, removedDurMs: Long, excludeId: String? = null) {
         if (removedDurMs <= 0L) return
         val project = viewModel.project.value ?: return
         for (op in project.operations) {
+            if (excludeId != null && op.id == excludeId) continue
             val s = when (op) {
                 is EditOperation.AddText -> op.startTimeMs
                 is EditOperation.AddImageOverlay -> op.startTimeMs
@@ -8552,8 +8800,10 @@ class VideoEditingActivity : AppCompatActivity() {
         val project = viewModel.project.value
         if (project != null) {
             var hash = 1129L
-            for (op in project.operations) hash = hash * 31L + op.id.hashCode()
-            hash = hash * 31L + getSequenceItems().size
+            for (op in project.operations) hash = hash * 31L + op.hashCode()
+            val seqItems = getSequenceItems()
+            for (item in seqItems) hash = hash * 31L + item.hashCode()
+            hash = hash * 31L + seqItems.size
             if (hash != nativeSeedHash) {
                 nativeSeedHash = hash
                 tl.clear()

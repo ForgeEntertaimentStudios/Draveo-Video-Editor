@@ -88,6 +88,9 @@ class TimelineProView @JvmOverloads constructor(
     private var scrubbing = false
     private var rulerStepUs = 1_000_000L
 
+    /** Movimiento de clip armado por pulsación larga (evita arrastres accidentales). */
+    private var moveArmed = false
+
     private fun dp(v: Float): Float = v * resources.displayMetrics.density
 
     // ── Geometría premium ─────────────────────────────────────────────────────
@@ -147,7 +150,9 @@ class TimelineProView @JvmOverloads constructor(
     private val controlsBg = Paint().apply { color = Color.parseColor("#14171C") }
     private val controlsEdge = Paint().apply { color = Color.parseColor("#262B33"); strokeWidth = dp(1f) }
     private val controlCellPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#1B1F26") }
-    private val controlCellSel = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#3A3214") }
+    private val controlCellSelStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#FFD600"); style = Paint.Style.STROKE; strokeWidth = dp(1.2f)
+    }
     private val controlIconOn = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#FFD600"); style = Paint.Style.STROKE; strokeWidth = dp(1.6f); strokeCap = Paint.Cap.ROUND
     }
@@ -417,7 +422,8 @@ class TimelineProView @JvmOverloads constructor(
 
             // celda del nombre (tap = expandir/contraer)
             tmpRect.set(dp(3f), top + dp(2f), nameRight, bottom - dp(2f))
-            canvas.drawRoundRect(tmpRect, dp(3f), dp(3f), if (isSel) controlCellSel else controlCellPaint)
+            canvas.drawRoundRect(tmpRect, dp(3f), dp(3f), controlCellPaint)
+            if (isSel) canvas.drawRoundRect(tmpRect, dp(3f), dp(3f), controlCellSelStroke)
             val labelPaint = if (isSel) laneLabelSel else laneLabel
             val shown = if (hiddenTracks.contains(name)) "$name·" else name
             canvas.drawText(shown, dp(5.5f), (top + bottom) / 2f + dp(3f), labelPaint)
@@ -795,6 +801,32 @@ class TimelineProView @JvmOverloads constructor(
                 return true
             }
 
+            override fun onLongPress(e: MotionEvent) {
+                // pulsación larga sobre un clip: armar su movimiento
+                if (e.x < controlsW || e.y < rulerH) return
+                val track = trackAt(e.y)
+                if (track < 0) return
+                val tn = trackNameAt(track)
+                if (lockedTracks.contains(tn) || hiddenTracks.contains(tn)) return
+                val posUs = pxToUs(e.x)
+                val hit = snap.clips.lastOrNull {
+                    it.trackIndex == track && posUs >= it.startUs && posUs <= it.startUs + clipLenUs(it)
+                } ?: return
+                selectedClipId = hit.id
+                moveArmed = true
+                dragStartX = e.x
+                dragStartY = e.y
+                dragClipStartUs = hit.startUs
+                dragLastTrack = hit.trackIndex
+                try {
+                    performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                } catch (t: Throwable) {
+                    // best effort
+                }
+                listener?.onClipSelected(hit)
+                invalidate()
+            }
+
             override fun onScroll(
                 e1: MotionEvent?, e2: MotionEvent, dx: Float, dy: Float
             ): Boolean {
@@ -880,16 +912,15 @@ class TimelineProView @JvmOverloads constructor(
                 dragStartX = event.x
                 dragStartY = event.y
                 dragStartScrollUs = scrollUs
+                // Solo las asas de los extremos recortan; el cuerpo queda para
+                // paneo (mover un clip = pulsación larga, estilo CapCut).
                 val sel = snap.clips.firstOrNull { it.id == selectedClipId }
-                if (sel != null && !lockedTracks.contains(trackNameAt(sel.trackIndex))) {
-                    val top = laneTop(sel.trackIndex)
+                if (sel != null && !lockedTracks.contains(trackNameAt(sel.trackIndex)) && !moveArmed) {
                     val left = usToPx(sel.startUs)
                     val right = usToPx(sel.startUs + clipLenUs(sel))
                     when {
                         abs(event.x - left) <= dp(10f) -> dragMode = DRAG_TRIM_START
                         abs(event.x - right) <= dp(10f) -> dragMode = DRAG_TRIM_END
-                        event.x > left && event.x < right &&
-                            event.y >= top && event.y <= top + laneHeightAt(sel.trackIndex) -> dragMode = DRAG_MOVE
                     }
                     if (dragMode != DRAG_NONE) {
                         dragClipStartUs = sel.startUs
@@ -904,6 +935,11 @@ class TimelineProView @JvmOverloads constructor(
                 if (dragMode == DRAG_SCRUB) {
                     listener?.onSeekRequested((pxToUs(event.x) / 1000L).coerceAtLeast(0L))
                     return true
+                }
+                if (dragMode == DRAG_NONE && moveArmed && engine != null &&
+                    selectedClipId != -1L && abs(event.x - dragStartX) > dp(2f)
+                ) {
+                    dragMode = DRAG_MOVE
                 }
                 if (dragMode == DRAG_NONE) {
                     // paneo horizontal
@@ -955,6 +991,7 @@ class TimelineProView @JvmOverloads constructor(
                 scrubbing = false
                 dragging = false
                 dragMode = DRAG_NONE
+                moveArmed = false
                 parent?.requestDisallowInterceptTouchEvent(false)
                 return true
             }
